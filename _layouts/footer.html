@@ -1,41 +1,49 @@
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
-<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Footer: the site name and note, up to three link columns of six
+     links (foot_a_*, foot_b_*, foot_c_*), the copyright line and the
+     generator credit. -->
 <footer class="footer site-footer">
   <div class="lu-shell footer-in">
     <div class="footer-about">
-      <strong class="footer-name">CachyOS on MacBook Air 2020</strong>
-      <p class="footer-note">Field-tested scripts and configuration for installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with the Apple T2 chip.</p>
+      <strong class="footer-name">{{name}}</strong>
+      <p class="footer-note">{{footer_note}}</p>
     </div>
-    <nav class="footer-nav" aria-labelledby="footer-docs">
-      <h2 class="footer-h" id="footer-docs">Documentation</h2>
+    {{#if foot_a_title}}<nav class="footer-nav" aria-labelledby="footer-a">
+      <h2 class="footer-h" id="footer-a">{{foot_a_title}}</h2>
       <ul>
-        <li><a href="/guide/introduction/">Guide</a></li>
-        <li><a href="/scripts/overview/">Scripts</a></li>
-        <li><a href="/workstation/overview/">Workstation</a></li>
-        <li><a href="/changelog/">Changelog</a></li>
+        {{#if foot_a_1_label}}<li><a href="{{foot_a_1_url}}">{{foot_a_1_label}}</a></li>{{/if}}
+        {{#if foot_a_2_label}}<li><a href="{{foot_a_2_url}}">{{foot_a_2_label}}</a></li>{{/if}}
+        {{#if foot_a_3_label}}<li><a href="{{foot_a_3_url}}">{{foot_a_3_label}}</a></li>{{/if}}
+        {{#if foot_a_4_label}}<li><a href="{{foot_a_4_url}}">{{foot_a_4_label}}</a></li>{{/if}}
+        {{#if foot_a_5_label}}<li><a href="{{foot_a_5_url}}">{{foot_a_5_label}}</a></li>{{/if}}
+        {{#if foot_a_6_label}}<li><a href="{{foot_a_6_url}}">{{foot_a_6_label}}</a></li>{{/if}}
       </ul>
-    </nav>
-    <nav class="footer-nav" aria-labelledby="footer-resources">
-      <h2 class="footer-h" id="footer-resources">Resources</h2>
+    </nav>{{/if}}
+    {{#if foot_b_title}}<nav class="footer-nav" aria-labelledby="footer-b">
+      <h2 class="footer-h" id="footer-b">{{foot_b_title}}</h2>
       <ul>
-        <li><a href="https://wiki.cachyos.org" rel="noopener noreferrer">CachyOS Wiki</a></li>
-        <li><a href="https://t2linux.org" rel="noopener noreferrer">T2 Linux Project</a></li>
-        <li><a href="https://mirror.funami.tech/arch-mact2/" rel="noopener noreferrer">arch-mact2 Mirror</a></li>
-        <li><a href="https://github.com/sebastienrousseau/iceunit" rel="noopener noreferrer">GitHub</a></li>
+        {{#if foot_b_1_label}}<li><a href="{{foot_b_1_url}}">{{foot_b_1_label}}</a></li>{{/if}}
+        {{#if foot_b_2_label}}<li><a href="{{foot_b_2_url}}">{{foot_b_2_label}}</a></li>{{/if}}
+        {{#if foot_b_3_label}}<li><a href="{{foot_b_3_url}}">{{foot_b_3_label}}</a></li>{{/if}}
+        {{#if foot_b_4_label}}<li><a href="{{foot_b_4_url}}">{{foot_b_4_label}}</a></li>{{/if}}
+        {{#if foot_b_5_label}}<li><a href="{{foot_b_5_url}}">{{foot_b_5_label}}</a></li>{{/if}}
+        {{#if foot_b_6_label}}<li><a href="{{foot_b_6_url}}">{{foot_b_6_label}}</a></li>{{/if}}
       </ul>
-    </nav>
-    <nav class="footer-nav" aria-labelledby="footer-site">
-      <h2 class="footer-h" id="footer-site">Site</h2>
+    </nav>{{/if}}
+    {{#if foot_c_title}}<nav class="footer-nav" aria-labelledby="footer-c">
+      <h2 class="footer-h" id="footer-c">{{foot_c_title}}</h2>
       <ul>
-        <li><a href="/accessibility/">Accessibility</a></li>
-        <li><a href="/privacy/">Privacy</a></li>
-        <li><a href="/rss.xml">RSS</a></li>
-        <li><a href="/sitemap.xml">Sitemap</a></li>
+        {{#if foot_c_1_label}}<li><a href="{{foot_c_1_url}}">{{foot_c_1_label}}</a></li>{{/if}}
+        {{#if foot_c_2_label}}<li><a href="{{foot_c_2_url}}">{{foot_c_2_label}}</a></li>{{/if}}
+        {{#if foot_c_3_label}}<li><a href="{{foot_c_3_url}}">{{foot_c_3_label}}</a></li>{{/if}}
+        {{#if foot_c_4_label}}<li><a href="{{foot_c_4_url}}">{{foot_c_4_label}}</a></li>{{/if}}
+        {{#if foot_c_5_label}}<li><a href="{{foot_c_5_url}}">{{foot_c_5_label}}</a></li>{{/if}}
+        {{#if foot_c_6_label}}<li><a href="{{foot_c_6_url}}">{{foot_c_6_label}}</a></li>{{/if}}
       </ul>
-    </nav>
+    </nav>{{/if}}
   </div>
   <div class="lu-shell footer-legal">
-    <p>© 2026 <a href="https://sebastienrousseau.com/" rel="external author">Sebastien Rousseau</a>, IceUnit (ICU). Dual-licensed Apache-2.0 or MIT.</p>
-    <p class="footer-credit">Built with the <a class="made-with-ssg" href="https://static-site-generator.com/">Static Site Generator (ssg)</a>.</p>
+    <p>© {{copyright_year}} <a href="{{org_url}}" rel="author">{{org_name}}</a>{{#if licence_note}}. {{licence_note}}{{/if}}</p>
+    <p class="footer-credit">Made with ❤️ in London. Built with <a class="made-with-ssg" href="https://static-site-generator.com/">SSG</a> and <a href="https://skeletonic.com/">Skeletonic CSS</a>.</p>
   </div>
 </footer>

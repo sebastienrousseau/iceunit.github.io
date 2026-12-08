@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""WCAG contrast gate for iceunit.com's colour tokens.
+"""WCAG contrast gate for iceunit.com's colour tokens (the Manual theme's).
 
 Adapted from scripts/contrast.py in github.com/sebastienrousseau/ssg-themes.github.io
 (MIT): the gallery's token pairs, as it runs them for the Lucid theme this
@@ -9,6 +9,7 @@ both dark blocks (the prefers-color-scheme one and the explicit toggle), plus
 the callout colours this site adds. Text needs 7:1 (WCAG AAA); non-text UI
 4.5:1, the stricter tier the gallery holds Lucid to.
 """
+
 from __future__ import annotations
 
 import re
@@ -29,7 +30,7 @@ def luminance(hex_colour: str) -> float:
     h = hex_colour.lstrip("#")
     if len(h) == 3:
         h = "".join(ch * 2 for ch in h)
-    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    r, g, b = (int(h[i : i + 2], 16) for i in (0, 2, 4))
     return 0.2126 * _linear(r) + 0.7152 * _linear(g) + 0.0722 * _linear(b)
 
 
@@ -40,20 +41,18 @@ def ratio(fg: str, bg: str) -> float:
     return (l1 + 0.05) / (l2 + 0.05)
 
 
-
 def parse_tokens(css: str, selector: str) -> dict[str, str]:
     """Extracts `--name: #hex;` pairs from the first block matching `selector`."""
     idx = css.find(selector)
     if idx == -1:
         return {}
-    block = css[idx: css.find("}", idx)]
+    block = css[idx : css.find("}", idx)]
     return {
         name: value
         for name, value in re.findall(
             r"(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;", block
         )
     }
-
 
 
 PAIRS = [
@@ -76,7 +75,7 @@ PAIRS = [
     ("--line", "--bg", UI_NONTEXT, "control border against ground"),
 ]
 
-ICEUNIT_PAIRS = [
+CALLOUT_PAIRS = [
     ("--warn", "--surface", AAA_TEXT, "warning callout title on surface"),
     ("--danger", "--surface", AAA_TEXT, "danger callout title on surface"),
     ("--warn", "--surface", UI_NONTEXT, "warning callout rule against surface"),
@@ -92,27 +91,33 @@ MODES = (
 
 
 def main() -> int:
-    css = (Path(__file__).resolve().parent.parent / "_layouts" / "styles.css").read_text(encoding="utf-8")
+    css = (
+        Path(__file__).resolve().parent.parent / "_layouts" / "styles.css"
+    ).read_text(encoding="utf-8")
     failures, checked = [], 0
     for mode, selector in MODES:
         tokens = parse_tokens(css, selector)
         if not tokens:
             failures.append(f"{mode}: no tokens found for `{selector}`")
             continue
-        for fg, bg, target, label in PAIRS + ICEUNIT_PAIRS:
+        for fg, bg, target, label in PAIRS + CALLOUT_PAIRS:
             if fg not in tokens or bg not in tokens:
                 failures.append(f"{mode}: {fg} or {bg} not declared ({label})")
                 continue
             got = ratio(tokens[fg], tokens[bg])
             checked += 1
             if got + 1e-9 < target:
-                failures.append(f"{mode}: {label}: {tokens[fg]} on {tokens[bg]} = {got:.2f}:1, need {target}:1")
+                failures.append(
+                    f"{mode}: {label}: {tokens[fg]} on {tokens[bg]} = {got:.2f}:1, need {target}:1"
+                )
     if failures:
         print(f"contrast: {len(failures)} failure(s)", file=sys.stderr)
         for f in failures:
             print(f"  {f}", file=sys.stderr)
         return 1
-    print(f"contrast: {checked} token pairs pass (text 7:1, UI 4.5:1) in light and dark")
+    print(
+        f"contrast: {checked} token pairs pass (text 7:1, UI 4.5:1) in light and dark"
+    )
     return 0
 
 

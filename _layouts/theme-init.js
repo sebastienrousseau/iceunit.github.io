@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* Applied before first paint so a stored preference never flashes the wrong
  * ground. Absence of a stored value is meaningful: it means "follow the
  * system", so nothing is written to the element and the prefers-color-scheme
@@ -6,7 +7,7 @@
   var el = document.documentElement;
   el.classList.remove("no-js");
   try {
-    var stored = localStorage.getItem("iceunit-theme");
+    var stored = localStorage.getItem("theme-mode");
     if (stored === "light" || stored === "dark") {
       el.setAttribute("data-theme", stored);
     }

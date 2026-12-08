@@ -149,7 +149,7 @@ paths with a trailing slash.
 ## Log
 
 - 2026-12-08: repository created locally; the 38 VitePress pages ported
-  to ssg 0.0.77 on the iceunit theme (from Lucid); `make build` passes
+  to ssg 0.0.77 on the anonymous Manual theme (from Lucid); `make build` passes
   (contrast 66 pairs, quality gate 10/10, `ssg audit` all gates passed,
   check-seo 0 problems); `wrangler dev` serves `/` 200, every sitemap
   URL 200, `/no-such-page` 404, `/troubleshooting` and `/feed.xml` 301.

@@ -66,14 +66,18 @@ def key_is_live(key_url, key, attempts=6):
 
 
 def submit(site, key, urls):
-    body = json.dumps({
-        "host": site.split("://", 1)[1],
-        "key": key,
-        "keyLocation": f"{site}/{key}.txt",
-        "urlList": urls,
-    }).encode()
+    body = json.dumps(
+        {
+            "host": site.split("://", 1)[1],
+            "key": key,
+            "keyLocation": f"{site}/{key}.txt",
+            "urlList": urls,
+        }
+    ).encode()
     req = urllib.request.Request(
-        ENDPOINT, data=body, method="POST",
+        ENDPOINT,
+        data=body,
+        method="POST",
         headers={
             "Content-Type": "application/json; charset=utf-8",
             "User-Agent": USER_AGENT,

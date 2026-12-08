@@ -1,22 +1,22 @@
 {{#extends "base"}}
 {{#block "main"}}
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
-<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
-<!-- A Workstation page: the section's side navigation, the reading column,
-     prev/next links, and an in-page contents list main.js fills in. -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- A guide page: the section sidebar, the reading column with its
+     breadcrumb, eyebrow and pager, and an in-page contents list that
+     main.js fills from the headings. -->
 <div class="lu-shell doc-shell">
-  {{> side-workstation}}
+  {{> partials/sidebar}}
 
   <article class="doc-main">
     <nav class="crumbs" aria-label="Breadcrumb">
       <ol>
-        <li><a href="/">Home</a></li>
-        <li><a href="{{section_href}}">{{section}}</a></li>
+        <li><a href="{{site_path}}">Home</a></li>
+        {{#if section}}<li><a href="{{section_href}}">{{section}}</a></li>{{/if}}
         <li><span aria-current="page">{{headline}}</span></li>
       </ol>
     </nav>
 
-    <p class="eyebrow">{{eyebrow}}</p>
+    {{#if eyebrow}}<p class="eyebrow">{{eyebrow}}</p>{{/if}}
     <h1 class="doc-h">{{headline}}</h1>
 
     <div class="prose">
@@ -24,14 +24,14 @@
     </div>
 
     <nav class="pager" aria-label="Previous and next page">
-      <a class="pager-link pager-prev" href="{{prev_href}}">
+      {{#if prev_href}}<a class="pager-link pager-prev" href="{{prev_href}}">
         <span class="pager-dir">Previous</span>
         <span class="pager-name">{{prev_label}}</span>
-      </a>
-      <a class="pager-link pager-next" href="{{next_href}}">
+      </a>{{/if}}
+      {{#if next_href}}<a class="pager-link pager-next" href="{{next_href}}">
         <span class="pager-dir">Next</span>
         <span class="pager-name">{{next_label}}</span>
-      </a>
+      </a>{{/if}}
     </nav>
   </article>
 

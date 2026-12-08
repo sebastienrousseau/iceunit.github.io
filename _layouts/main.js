@@ -1,7 +1,6 @@
-/* SPDX-FileCopyrightText: 2026 Sebastien Rousseau
- * SPDX-License-Identifier: Apache-2.0 OR MIT
- * From the Lucid documentation theme (MIT), plus the in-page contents
- * list of the guide pages. */
+/* SPDX-License-Identifier: MIT
+ * Manual theme: the in-page contents list of guide pages, the measured
+ * masthead, the menu toggle and the System / Light / Dark mode control. */
 
 /* "On this page": the h2 and h3 headings of a guide page, linked by the
  * ids scripts/anchor_headings.py gives them at build time. Without
@@ -151,10 +150,10 @@
   function apply(next) {
     if (next === "system") {
       root.removeAttribute("data-theme");
-      try { localStorage.removeItem("iceunit-theme"); } catch (e) {}
+      try { localStorage.removeItem("theme-mode"); } catch (e) {}
     } else {
       root.setAttribute("data-theme", next);
-      try { localStorage.setItem("iceunit-theme", next); } catch (e) {}
+      try { localStorage.setItem("theme-mode", next); } catch (e) {}
     }
     state.textContent = labels[next];
   }

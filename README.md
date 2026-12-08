@@ -21,8 +21,9 @@ make serve   # builds, then serves public/ on http://127.0.0.1:8000
 | Path | Contents |
 | --- | --- |
 | `_posts/` | The pages, in Markdown with front matter |
-| `_layouts/` | The iceunit theme (from ssg-themes.github.io, checked in CI) |
-| `scripts/` | Contrast gate, post-build fixes and checks, IndexNow |
+| `_layouts/` | The anonymous Manual theme (`themes/manual` in ssg-themes.github.io, checked in CI) |
+| `brand/` | The brand keys every page carries (`site.yml`) and each section's sidebar (`section-<dir>.yml`); `make brand` copies them into `_posts/` |
+| `scripts/` | Brand-key sync, contrast gate, post-build fixes and checks, IndexNow |
 | `static/` | `_redirects` for retired URLs |
 | `worker/`, `wrangler.jsonc` | Cloudflare Workers static assets config |
 | `docs/WEBSITE-RUNBOOK.md` | The site's runbook (WEBSITE-STANDARD part 2) |

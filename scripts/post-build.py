@@ -7,9 +7,9 @@
 - Replaces the dev-server origin ssg leaves in some links with base_url.
 - Writes one sitemap.xml for the whole site, dated by the last commit,
   so a rebuild of the same commit produces the same file.
-- Marks the current page in the side navigation (aria-current="page")
-  and the current section in the top bar (aria-current="true"), so the
-  marking holds without JavaScript.
+- Sets og:description and twitter:description to the page's meta
+  description (ssg derives them from the page's first words, which on a
+  guide page are the sidebar).
 - Adds the question and answer list to the FAQ page's FAQPage JSON-LD.
 - Writes llms.txt, and copies robots.txt, security.txt, .well-known/,
   static/ (the _redirects file for retired URLs) and 404.html into the
@@ -39,7 +39,12 @@ def last_commit_date() -> str:
     date = os.environ.get("SITE_DATE")
     if date:
         return date
-    out = subprocess.run(["git", "log", "-1", "--format=%cs"], capture_output=True, text=True, check=False)
+    out = subprocess.run(
+        ["git", "log", "-1", "--format=%cs"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return out.stdout.strip() or "1970-01-01"
 
 
@@ -47,70 +52,91 @@ def source_date(page: Path) -> str:
     """Last commit date of the Markdown file a built page comes from."""
     rel = page.parent.relative_to(OUT)
     src = Path(CONFIG["content_dir"]) / (f"{rel}.md" if str(rel) != "." else "index.md")
-    out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", str(src)],
-                         capture_output=True, text=True, check=False)
+    out = subprocess.run(
+        ["git", "log", "-1", "--format=%cs", "--", str(src)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return out.stdout.strip() or last_commit_date()
 
 
-SIDE_LINK = '<li><a href="{path}">'
-SECTION_LINK = re.compile(r'<a href="([^"]+)" data-section="([^"]+)">')
 FAQ_TYPE = '"@type": "FAQPage",'
-FAQ_ENTRY = re.compile(r'<h2[^>]*>(.*?)</h2>(.*?)(?=<h2|<p class="verified-on"|</div>\s*<nav class="pager")', re.DOTALL)
+FAQ_ENTRY = re.compile(
+    r'<h2[^>]*>(.*?)</h2>(.*?)(?=<h2|<p class="verified-on"|</div>\s*<nav class="pager")',
+    re.DOTALL,
+)
 TAGS = re.compile(r"<[^>]+>")
-
-
-def mark_current(text: str, path: str) -> str:
-    """aria-current on this page's side link and its section's top link."""
-    start = text.find('<nav class="doc-side"')
-    if start != -1:
-        end = text.index("</nav>", start)
-        side = text[start:end].replace(SIDE_LINK.format(path=path), f'<li><a href="{path}" aria-current="page">', 1)
-        text = text[:start] + side + text[end:]
-
-    def section(m: re.Match[str]) -> str:
-        current = ' aria-current="true"' if path.startswith(m.group(2)) else ""
-        return f'<a href="{m.group(1)}"{current}>'
-
-    return SECTION_LINK.sub(section, text)
+DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)"')
+SOCIAL_DESCRIPTION = re.compile(
+    r'(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*(")'
+)
 
 
 def plain(html: str) -> str:
-    return " ".join(TAGS.sub(" ", html).split()).replace("&amp;", "&").replace("&#39;", "'").replace("&quot;", '"')
+    return (
+        " ".join(TAGS.sub(" ", html).split())
+        .replace("&amp;", "&")
+        .replace("&#39;", "'")
+        .replace("&quot;", '"')
+    )
 
 
 def add_faq(text: str) -> str:
     """mainEntity for a page whose JSON-LD names it an FAQPage."""
     if FAQ_TYPE not in text or '"mainEntity"' in text:
         return text
-    body = text[text.index('<div class="prose">'):]
-    qa = [{"@type": "Question", "name": plain(q),
-           "acceptedAnswer": {"@type": "Answer", "text": plain(a)[:500]}}
-          for q, a in FAQ_ENTRY.findall(body)]
+    body = text[text.index('<div class="prose">') :]
+    qa = [
+        {
+            "@type": "Question",
+            "name": plain(q),
+            "acceptedAnswer": {"@type": "Answer", "text": plain(a)[:500]},
+        }
+        for q, a in FAQ_ENTRY.findall(body)
+    ]
     entity = json.dumps(qa, ensure_ascii=False).replace("</", "<\\/")
     return text.replace(FAQ_TYPE, f'{FAQ_TYPE}\n            "mainEntity": {entity},', 1)
 
 
 def fix_page(page: Path) -> str | None:
     text = page.read_text(encoding="utf-8")
-    rel = page.parent.relative_to(OUT).as_posix()
-    text = add_faq(mark_current(text, "/" if rel == "." else f"/{rel}/"))
+    text = add_faq(text)
+    desc = DESCRIPTION.search(text)
+    if desc:
+        text = SOCIAL_DESCRIPTION.sub(
+            lambda m: f"{m.group(1)}{desc.group(1)}{m.group(2)}", text
+        )
     for dev in ("http://127.0.0.1:8000", "http://localhost:8000"):
         text = text.replace(dev, BASE)
     m = CANONICAL.search(text)
     url = m.group(1) if m else None
     if url:
-        text = re.sub(r'(<meta property="og:url" content=")[^"]*(")', rf"\g<1>{url}\g<2>", text)
-        text = re.sub(r'(<link rel="alternate" href=")[^"]*(" hreflang=)', rf"\g<1>{url}\g<2>", text)
+        text = re.sub(
+            r'(<meta property="og:url" content=")[^"]*(")', rf"\g<1>{url}\g<2>", text
+        )
+        text = re.sub(
+            r'(<link rel="alternate" href=")[^"]*(" hreflang=)',
+            rf"\g<1>{url}\g<2>",
+            text,
+        )
     # dateModified: the last commit to the page's source, next to the
     # datePublished the layout prints, so freshness is machine-readable.
-    if '"dateModified"' not in text:
-        text = re.sub(r'("datePublished": "[^"]*")', rf'\1,\n            "dateModified": "{source_date(page)}"', text, count=1)
+    # Skipped when present, so a second run leaves the page unchanged.
+    text = re.sub(
+        r'("datePublished": "[^"]*")(?!,\s*"dateModified")',
+        rf'\1,\n            "dateModified": "{source_date(page)}"',
+        text,
+        count=1,
+    )
     page.write_text(text, encoding="utf-8")
     return url
 
 
 def title_of(page: Path) -> str:
-    m = re.search(r"<title>(.*?)</title>", page.read_text(encoding="utf-8"), flags=re.DOTALL)
+    m = re.search(
+        r"<title>(.*?)</title>", page.read_text(encoding="utf-8"), flags=re.DOTALL
+    )
     return m.group(1).strip() if m else page.parent.name
 
 
@@ -118,6 +144,7 @@ def sri_mismatch(page: Path, tag: str, integrity: str) -> str | None:
     """The problem with one <script>/<link> integrity hash, or None."""
     import base64
     import hashlib
+
     ref = re.search(r'\b(?:src|href)="(/[^"]+)"', tag)
     if not ref:
         return None
@@ -126,7 +153,11 @@ def sri_mismatch(page: Path, tag: str, integrity: str) -> str | None:
     if not asset.is_file():
         return f"{page.relative_to(OUT)}: {ref.group(1)} (missing)"
     got = base64.b64encode(hashlib.new(algo, asset.read_bytes()).digest()).decode()
-    return None if got == want else f"{page.relative_to(OUT)}: {ref.group(1)} (hash differs)"
+    return (
+        None
+        if got == want
+        else f"{page.relative_to(OUT)}: {ref.group(1)} (hash differs)"
+    )
 
 
 def check_sri() -> list[str]:
@@ -146,10 +177,14 @@ def check_fragments() -> list[str]:
     ids = {}
     for page in OUT.rglob("index.html"):
         url = "/" + str(page.parent.relative_to(OUT)).replace(".", "") + "/"
-        ids[url.replace("//", "/")] = set(re.findall(r'\bid="([^"]+)"', page.read_text(encoding="utf-8")))
+        ids[url.replace("//", "/")] = set(
+            re.findall(r'\bid="([^"]+)"', page.read_text(encoding="utf-8"))
+        )
     bad = []
     for page in sorted(OUT.rglob("*.html")):
-        for path, frag in re.findall(r'href="(/[^"#?]*)#([^"]+)"', page.read_text(encoding="utf-8")):
+        for path, frag in re.findall(
+            r'href="(/[^"#?]*)#([^"]+)"', page.read_text(encoding="utf-8")
+        ):
             target = path if path.endswith("/") else path + "/"
             if frag not in ids.get(target, set()):
                 bad.append(f"{page.relative_to(OUT)}: {path}#{frag}")
@@ -165,7 +200,8 @@ def write_sitemap(date: str) -> list[tuple[str, str]]:
         if url and page.name == "index.html" and top not in SKIP_IN_SITEMAP:
             entries.append((url, title_of(page)))
     urls = "".join(
-        f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{date}</lastmod>\n  </url>\n" for u, _ in entries
+        f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{date}</lastmod>\n  </url>\n"
+        for u, _ in entries
     )
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -199,11 +235,19 @@ def check_quality_gate() -> None:
     # Every pillar must pass. ssg 0.0.69's SRI pillar misreads an
     # apostrophe in an HTML comment in <head> as an opening quote, so
     # base.html keeps its head comments free of them.
-    issues = [f"{name}: {issue}" for name, p in report["pillars"].items() for issue in p["issues"]]
+    issues = [
+        f"{name}: {issue}"
+        for name, p in report["pillars"].items()
+        for issue in p["issues"]
+    ]
     if not issues and report["passed_pillars"] != report["total_pillars"]:
-        issues = [f"{report['passed_pillars']}/{report['total_pillars']} pillars passed"]
+        issues = [
+            f"{report['passed_pillars']}/{report['total_pillars']} pillars passed"
+        ]
     fail_on(issues, "quality gate failed")
-    print(f"quality gate: {report['passed_pillars']}/{report['total_pillars']} pillars, 0 issues")
+    print(
+        f"quality gate: {report['passed_pillars']}/{report['total_pillars']} pillars, 0 issues"
+    )
 
 
 def main() -> None:
@@ -212,7 +256,8 @@ def main() -> None:
     copy_site_files()
     pages = "".join(f"- [{t}]({u})\n" for u, t in entries)
     (OUT / "llms.txt").write_text(
-        f"# {CONFIG['site_name']}\n\n> {CONFIG['site_description']}\n\n## Pages\n\n{pages}", encoding="utf-8"
+        f"# {CONFIG['site_name']}\n\n> {CONFIG['site_description']}\n\n## Pages\n\n{pages}",
+        encoding="utf-8",
     )
     print(f"post-build: {len(entries)} pages in sitemap.xml, dated {date}")
     fail_on(check_fragments(), "broken #fragment links")

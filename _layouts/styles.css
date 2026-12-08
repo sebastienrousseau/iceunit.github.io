@@ -1,8 +1,7 @@
-/* SPDX-FileCopyrightText: 2026 Sebastien Rousseau
- * SPDX-License-Identifier: Apache-2.0 OR MIT
+/* SPDX-License-Identifier: MIT
  *
- * iceunit.com, on the Lucid documentation theme for SSG (MIT) with the
- * CachyOS green accent the site carried before (#a6e3a1 in dark mode).
+ * Manual: a multi-page technical guide theme for SSG, on the Lucid
+ * documentation layout with a green accent.
  *
  * Colour is expressed only through the tokens below. Every pair the theme
  * actually renders is asserted at WCAG AAA (7:1 text, 3:1 non-text) by
@@ -339,12 +338,12 @@ a:hover { color: var(--accent-hover); }
 .snippet-body { margin: 0; padding: 1.1rem; overflow-x: auto; background: var(--surface); }
 .snippet-body code { font-family: var(--mono); font-size: 0.875rem; color: var(--ink); white-space: pre; }
 
-.cards { display: grid; gap: var(--gap); margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.cards { display: grid; gap: var(--gap); margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
 .card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 1.4rem; }
 .card-h { font-size: 1.0625rem; margin-bottom: 0.5rem; }
 .card p { color: var(--ink-soft); font-size: 0.9375rem; }
 
-.facts { display: grid; gap: var(--gap); margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.facts { display: grid; gap: var(--gap); margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
 .fact { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; }
 .fact-t { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
 .fact-d { color: var(--ink-soft); font-size: 0.9375rem; margin-top: 0.25rem; }
@@ -397,6 +396,7 @@ a:hover { color: var(--accent-hover); }
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px;
   padding-inline: 0.15rem;
 }
 .crumbs a { color: var(--accent); }
@@ -505,7 +505,7 @@ a:hover { color: var(--accent-hover); }
 .prose th { color: var(--ink); font-weight: 700; background: var(--surface); }
 .prose td { color: var(--ink-soft); }
 
-.pager { display: grid; gap: 1rem; margin-top: 3.5rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.pager { display: grid; gap: 1rem; margin-top: 3.5rem; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
 .pager-link {
   display: flex;
   flex-direction: column;
@@ -533,6 +533,8 @@ a:hover { color: var(--accent-hover); }
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  /* A short label ("RSS") is still a 44 by 44 target (2.5.5). */
+  min-width: 44px;
   color: var(--ink-soft);
   font-size: 0.9375rem;
 }
@@ -841,9 +843,9 @@ h1 {
    one-letter shortcut hint, so its visible text ("Search K") is not part of
    its accessible name (WCAG 2.5.3, axe label-content-name-mismatch). The
    shortcut still works; only the hint is hidden. */
-#ssg-search-btn kbd { display: none; }
+#ssg-search-btn kbd { display: none !important; }
 
-/* ---------- iceunit.com additions ---------- */
+/* ---------- guide additions ---------- */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -857,7 +859,7 @@ h1 {
 }
 .brand-mark { width: 28px; height: 28px; }
 
-/* Home page hero: copy and the MacBook illustration side by side. */
+/* Home page hero: copy and the illustration side by side. */
 .hero-grid { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); align-items: center; }
 .hero-h-text { display: block; color: var(--ink-soft); }
 .hero-figure img { display: block; width: 100%; height: auto; }
@@ -911,4 +913,36 @@ h1 {
    twelve-link list does not push the page's own content below the fold. */
 @media (max-width: 64rem) {
   .doc-side { order: 1; }
+}
+
+/* ---------------------------------------------------------------------
+   Wide colour (Display P3).
+
+   Every token above is sRGB and stays that way: this block only runs
+   where the display can show more, and only the chromatic tokens are
+   restated. Each green keeps its OKLCH lightness and hue and gains a
+   fifth more chroma, the part sRGB was clipping. Lightness is unchanged,
+   so contrast is too, and the gallery contrast gate checks these values
+   against the same thresholds as the sRGB ones.
+   --------------------------------------------------------------------- */
+@media (color-gamut: p3) {
+  :root,
+  :root[data-theme="light"] {
+    --accent: color(display-p3 0.1214 0.3248 0.1435);
+    --accent-hover: color(display-p3 0.0864 0.2417 0.1016);
+    --focus: color(display-p3 0.1214 0.3248 0.1435);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --accent: color(display-p3 0.6763 0.8956 0.6206);
+      --accent-hover: color(display-p3 0.7995 0.9453 0.7610);
+      --focus: color(display-p3 0.6763 0.8956 0.6206);
+    }
+  }
+  :root[data-theme="dark"] {
+    --accent: color(display-p3 0.6763 0.8956 0.6206);
+    --accent-hover: color(display-p3 0.7995 0.9453 0.7610);
+    --focus: color(display-p3 0.6763 0.8956 0.6206);
+  }
 }

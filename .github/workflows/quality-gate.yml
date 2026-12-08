@@ -43,33 +43,33 @@ jobs:
       - name: Build and audit
         run: make build
 
-  # The layouts come from the iceunit theme in ssg-themes.github.io.
-  # Check the theme out at a pinned commit and fail when the committed
-  # _layouts/ differ from it, so a layout change made here without the
-  # theme change (or the reverse) is caught in review. Bump THEME_SHA in
-  # the same pull request that runs make theme-sync.
-  #
-  # THEME_SHA is "pending" until themes/iceunit is published in
-  # ssg-themes.github.io; until then the job says so and checks nothing.
+  # The layouts come from the Manual theme (themes/manual) in
+  # ssg-themes.github.io. Check the theme out at a pinned commit and fail
+  # when the committed _layouts/ differ from it, so a layout change made
+  # here without the theme change (or the reverse) is caught in review.
+  # Bump THEME_SHA in the same pull request that runs make theme-sync.
   layouts-theme:
     name: Layouts match the theme
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      THEME_SHA: "pending"
+      # Pending: themes/manual is not published in ssg-themes.github.io
+      # yet. Replace with the commit that adds it.
+      THEME_SHA: "PENDING-manual"
     steps:
-      - name: Theme not published yet
-        if: env.THEME_SHA == 'pending'
-        run: echo "::warning::THEME_SHA is pending until themes/iceunit is published in ssg-themes.github.io."
+      - name: Require a pinned theme commit
+        run: |
+          if ! printf '%s' "${THEME_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::THEME_SHA is not pinned yet: publish themes/manual in ssg-themes.github.io and set THEME_SHA to that commit."
+            exit 1
+          fi
 
       - name: Checkout Code
-        if: env.THEME_SHA != 'pending'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Check out the theme at its pinned commit
-        if: env.THEME_SHA != 'pending'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sebastienrousseau/ssg-themes.github.io
@@ -78,10 +78,9 @@ jobs:
           persist-credentials: false
 
       - name: Diff _layouts/ against the theme
-        if: env.THEME_SHA != 'pending'
         run: |
-          make theme-sync THEME_DIR=.theme/themes/iceunit
+          make theme-sync THEME_DIR=.theme/themes/manual
           if ! git diff --exit-code -- _layouts || [ -n "$(git status --porcelain -- _layouts)" ]; then
-            echo "::error::_layouts/ differs from themes/iceunit at ${THEME_SHA}. Change the theme in ssg-themes.github.io, run make theme-sync, and bump THEME_SHA."
+            echo "::error::_layouts/ differs from themes/manual at ${THEME_SHA}. Change the theme in ssg-themes.github.io, run make theme-sync, and bump THEME_SHA."
             exit 1
           fi

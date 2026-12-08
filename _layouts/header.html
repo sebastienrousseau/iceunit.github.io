@@ -1,21 +1,23 @@
-<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
-<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Top bar: brand, up to six section links (nav_N_cur marks the current
+     section), the search slot and the System / Light / Dark control. -->
 <header class="masthead">
   <div class="lu-shell masthead-in">
-    <a class="brand" href="/">
-      <img class="brand-mark" src="https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg" width="28" height="28" alt="" />
-      <span class="brand-name">CachyOS · MacBook Air 2020</span>
+    <a class="brand" href="{{site_path}}">
+      {{#if logo}}<img class="brand-mark" src="{{logo}}" width="28" height="28" alt="" />{{/if}}
+      <span class="brand-name">{{brand_label}}</span>
     </a>
 
     <button class="nav-btn" type="button" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
 
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul class="nav-list">
-        <li><a href="/guide/introduction/" data-section="/guide/">Guide</a></li>
-        <li><a href="/scripts/overview/" data-section="/scripts/">Scripts</a></li>
-        <li><a href="/workstation/overview/" data-section="/workstation/">Workstation</a></li>
-        <li><a href="/changelog/" data-section="/changelog/">Changelog</a></li>
-        <li><a href="https://github.com/sebastienrousseau/iceunit" rel="noopener noreferrer">GitHub</a></li>
+        {{#if nav_1_label}}<li><a href="{{nav_1_url}}"{{!nav_1_cur}}>{{nav_1_label}}</a></li>{{/if}}
+        {{#if nav_2_label}}<li><a href="{{nav_2_url}}"{{!nav_2_cur}}>{{nav_2_label}}</a></li>{{/if}}
+        {{#if nav_3_label}}<li><a href="{{nav_3_url}}"{{!nav_3_cur}}>{{nav_3_label}}</a></li>{{/if}}
+        {{#if nav_4_label}}<li><a href="{{nav_4_url}}"{{!nav_4_cur}}>{{nav_4_label}}</a></li>{{/if}}
+        {{#if nav_5_label}}<li><a href="{{nav_5_url}}"{{!nav_5_cur}}>{{nav_5_label}}</a></li>{{/if}}
+        {{#if nav_6_label}}<li><a href="{{nav_6_url}}"{{!nav_6_cur}}>{{nav_6_label}}</a></li>{{/if}}
       </ul>
     </nav>
 

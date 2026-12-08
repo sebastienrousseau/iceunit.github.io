@@ -20,6 +20,7 @@ requesting `/page/`, which is a 200, and axe has no rule for it. Hence the
 second half of this script, which resolves fragments itself and fails the
 build when one is dangling.
 """
+
 from __future__ import annotations
 
 import pathlib
