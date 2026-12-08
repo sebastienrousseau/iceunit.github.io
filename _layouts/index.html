@@ -1,0 +1,77 @@
+{{#extends "base"}}
+{{#block "main"}}
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<!-- The home page: hero, the seven feature cards and the banner, every
+     string from the page's front matter. -->
+<section class="hero" aria-labelledby="hero-h">
+  <div class="lu-shell hero-in hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-h" class="hero-h">{{hero_name}} <span class="hero-h-text">{{hero_text}}</span></h1>
+      <p class="hero-lead">{{tagline}}</p>
+      <p class="hero-actions">
+        <a class="btn btn-primary" href="/guide/introduction/">{{cta_primary}}</a>
+        <a class="btn btn-quiet" href="/scripts/overview/">{{cta_scripts}}</a>
+        <a class="btn btn-quiet" href="https://github.com/sebastienrousseau/iceunit" rel="noopener noreferrer">{{cta_github}}</a>
+      </p>
+    </div>
+    <figure class="hero-figure">
+      <img src="https://cloudcdn.pro/iceunit/v1/images/hero-macbook.svg" width="320" height="200" alt="{{hero_image_alt}}" fetchpriority="high" />
+    </figure>
+  </div>
+</section>
+
+<section class="band band-soft" aria-labelledby="feat-h">
+  <div class="lu-shell">
+    <h2 id="feat-h" class="band-h">{{features_h}}</h2>
+    <ul class="cards">
+      <li class="card">
+        <p class="card-icon" aria-hidden="true">{{f1_icon}}</p>
+        <h3 class="card-h">{{f1_title}}</h3>
+        <p>{{f1_details}}</p>
+      </li>
+      <li class="card">
+        <p class="card-icon" aria-hidden="true">{{f2_icon}}</p>
+        <h3 class="card-h">{{f2_title}}</h3>
+        <p>{{f2_details}}</p>
+      </li>
+      <li class="card">
+        <p class="card-icon" aria-hidden="true">{{f3_icon}}</p>
+        <h3 class="card-h">{{f3_title}}</h3>
+        <p>{{f3_details}}</p>
+      </li>
+      <li class="card">
+        <p class="card-icon" aria-hidden="true">{{f4_icon}}</p>
+        <h3 class="card-h">{{f4_title}}</h3>
+        <p>{{f4_details}}</p>
+      </li>
+      <li class="card">
+        <p class="card-icon" aria-hidden="true">{{f5_icon}}</p>
+        <h3 class="card-h">{{f5_title}}</h3>
+        <p>{{f5_details}}</p>
+      </li>
+      <li class="card">
+        <p class="card-icon" aria-hidden="true">{{f6_icon}}</p>
+        <h3 class="card-h">{{f6_title}}</h3>
+        <p>{{f6_details}}</p>
+      </li>
+      <li class="card">
+        <p class="card-icon" aria-hidden="true">{{f7_icon}}</p>
+        <h3 class="card-h">{{f7_title}}</h3>
+        <p>{{f7_details}}</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="banner-h">
+  <div class="lu-shell banner">
+    <h2 id="banner-h" class="visually-hidden">{{banner_h}}</h2>
+    <figure class="banner-figure">
+      <img src="https://cloudcdn.pro/iceunit/v1/images/banner.svg" width="1280" height="640" alt="{{banner_alt}}" loading="lazy" />
+      <figcaption><strong>{{banner_caption}}</strong></figcaption>
+    </figure>
+    {{!content}}
+  </div>
+</section>
+{{/block}}

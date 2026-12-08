@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<!-- The iceunit.com shell, derived from the Lucid documentation theme. -->
+<html lang="{{language}}" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta itemprop="datePublished" content="{{item_pub_date}}" id="date" />
+    <meta itemprop="dateModified" content="{{last_build_date}}" id="last-modified" />
+    <title>{{title}}</title>
+
+    <!-- Same-origin scripts and styles. Images come only from
+         cloudcdn.pro, the one host every image in the portfolio uses. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: https://cloudcdn.pro; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'self'"
+    />
+    <meta http-equiv="Permissions-Policy" content="accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    {{!primary}}
+    {{!opengraph}}
+    {{!twitter}}
+    {{!apple}}
+    {{!microsoft}}
+
+    <meta property="og:image" content="https://cloudcdn.pro/iceunit/v1/images/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CachyOS on MacBook Air 2020, installation and optimisation guide" />
+    <meta name="twitter:image" content="https://cloudcdn.pro/iceunit/v1/images/og-image.png" />
+    <meta name="twitter:image:alt" content="CachyOS on MacBook Air 2020, installation and optimisation guide" />
+
+    <link rel="alternate" href="{{url}}" hreflang="{{hreflang}}" />
+    <link rel="canonical" href="{{url}}" />
+    <link rel="alternate" type="application/rss+xml" title="CachyOS on MacBook Air 2020 RSS" href="/rss.xml" />
+    <link rel="alternate" type="application/atom+xml" title="CachyOS on MacBook Air 2020 Atom" href="/atom.xml" />
+    <link rel="alternate" type="application/feed+json" title="CachyOS on MacBook Air 2020 JSON Feed" href="/feed.json" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg" sizes="any" />
+    <link rel="apple-touch-icon" href="https://cloudcdn.pro/iceunit/v1/logos/iceunit.png" />
+
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://iceunit.com/#website",
+            "url": "https://iceunit.com/",
+            "name": "CachyOS on MacBook Air 2020",
+            "description": "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support.",
+            "inLanguage": "{{language}}",
+            "author": { "@id": "https://iceunit.com/#author" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://iceunit.com/#author",
+            "name": "Sebastien Rousseau",
+            "url": "https://sebastienrousseau.com/"
+          },
+          {
+            "@type": "{{schema_type}}",
+            "@id": "{{url}}#page",
+            "url": "{{url}}",
+            "name": "{{headline}}",
+            "headline": "{{headline}}",
+            "image": "https://cloudcdn.pro/iceunit/v1/images/og-image.png",
+            "description": "{{description}}",
+            "inLanguage": "{{language}}",
+            "isPartOf": { "@id": "https://iceunit.com/#website" },
+            "author": { "@id": "https://iceunit.com/#author" },
+            "datePublished": "{{date}}"
+          }
+        ]
+      }
+    </script>
+
+    <!-- Both stylesheets and the scripts live in _layouts/, so ssg
+         fingerprints them and adds integrity hashes. -->
+    <link rel="stylesheet" href="{{site_path}}skeletonic.min.css" />
+    <link rel="stylesheet" href="{{site_path}}styles.css" />
+    <script src="{{site_path}}theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    {{> header}}
+    <main id="main">
+      {{#block "main"}}{{/block}}
+    </main>
+    {{> footer}}
+    <script src="{{site_path}}main.js" defer></script>
+  </body>
+</html>
