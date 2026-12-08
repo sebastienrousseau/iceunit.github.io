@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Site configuration for iceunit.com, built with `make build`.
+# The paths are relative to the repository root.
+
+site_name = "CachyOS on MacBook Air 2020"
+site_title = "CachyOS on MacBook Air 2020"
+site_description = "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
+base_url = "https://iceunit.com"
+language = "en-GB"
+
+content_dir = "_posts"
+template_dir = "_layouts"
+output_dir = "public"
+
+# Agentic discovery: /agents.txt only. ai-plugin.json and mcp.json would
+# point at endpoints this static site does not have.
+[agents]
+agents_txt = true
+ai_plugin = false
+
+[agents.mcp]
+enabled = false
+
+[edge_headers]
+targets = ["cloudflare"]
