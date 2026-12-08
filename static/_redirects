@@ -1,0 +1,4 @@
+# Retired URLs of the VitePress site, answered by Workers static assets.
+/troubleshooting /guide/troubleshooting/ 301
+/troubleshooting/ /guide/troubleshooting/ 301
+/feed.xml /rss.xml 301

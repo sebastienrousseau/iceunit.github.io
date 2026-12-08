@@ -1,0 +1,93 @@
+---
+title: "Bootloader: Limine | CachyOS on MacBook Air 2020"
+description: "Configure Limine with limine-snapper-sync for BTRFS snapshot booting and optional rEFInd dual-boot on the MacBook Air 2020."
+keywords: "Bootloader: Limine, CachyOS, MacBook Air 2020, T2"
+author: "Sebastien Rousseau"
+date: "2026-12-08"
+layout: "guide"
+language: "en-GB"
+hreflang: "en"
+locale: "en_GB"
+url: "https://iceunit.com/guide/bootloader/"
+permalink: "https://iceunit.com/guide/bootloader/"
+name: "CachyOS on MacBook Air 2020"
+short_name: "iceunit"
+schema: "page"
+schema_type: "TechArticle"
+changefreq: "monthly"
+headline: "Bootloader: Limine"
+item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+robots: "index, follow"
+eyebrow: "Installation"
+section: "Guide"
+section_href: "/guide/introduction/"
+prev_href: "/guide/installation/"
+prev_label: "Running the Installer"
+next_href: "/guide/thermal-setup/"
+next_label: "Thermal Setup"
+---
+## Overview
+
+The reference system uses **Limine 10.8.2** as the primary bootloader. Limine is installed to the EFI System Partition at `/boot/EFI/limine/`, and its entry is registered with the system firmware.
+
+```
+EFI boot order (efibootmgr output)
+BootCurrent: 0001
+BootOrder: 0001,0080,0000
+Boot0001* Limine
+Boot0080* Mac OS X
+Boot0000* Zorin OS
+```
+
+## limine-snapper-sync
+
+`limine-snapper-sync` hooks into BTRFS snapshots via snapper and updates the Limine menu automatically. Every time `snapper` creates a snapshot, a corresponding boot entry appears in Limine. This means you can **boot any previous snapshot directly from the boot menu** without any manual steps.
+
+Install:
+```bash
+paru -S limine-snapper-sync
+sudo systemctl enable --now limine-snapper-sync.timer
+```
+
+## Managing Boot Entries
+
+```bash
+# View current boot order
+sudo efibootmgr
+
+# Set a specific entry as default (use 4-digit hex number from efibootmgr output)
+sudo efibootmgr --bootorder 0001,0080
+
+# Boot macOS on next boot only (without changing default)
+sudo efibootmgr -n 0080
+
+# Run the full bootloader management script
+sudo bash scripts/04-bootloader.sh
+```
+
+## Optional: rEFInd for Dual Boot
+
+If you prefer a graphical boot picker that auto-detects all OS entries, `04-bootloader.sh` can install rEFInd alongside Limine:
+
+```bash
+sudo bash scripts/04-bootloader.sh refind
+```
+
+rEFInd will scan EFI entries and provide a graphical menu with icons. Limine remains as a fallback.
+
+## Recovering from a Failed Boot
+
+If a kernel update breaks boot:
+
+1. Hold **Space** at the Limine splash — this shows the snapshot menu
+2. Select the last known good snapshot
+3. Boot into it and then run:
+
+```bash
+# Revert the bad kernel from the running good snapshot
+sudo snapper rollback <snapshot-number>
+sudo reboot
+```
+
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
