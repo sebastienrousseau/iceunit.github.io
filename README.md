@@ -32,8 +32,8 @@ Images are served only from cloudcdn.pro.
 
 ## Deploy
 
-`.github/workflows/deploy-cloudflare.yml` deploys `iceunit-preview` on
-workers.dev from `feat/**` pushes and `iceunit` on `iceunit.com/*` from
+`.github/workflows/deploy-cloudflare.yml` deploys `iceunit-site-preview` on
+workers.dev from `feat/**` pushes and `iceunit-site` on `iceunit.com/*` from
 `main` once the `ICEUNIT_APEX_CUTOVER` repository variable is `true`.
 
 ## License

@@ -19,6 +19,9 @@ paths with a trailing slash.
 
 ## 1. Hosting and deploy
 
+- [x] Workers named by product and type
+  (2026-12-29: `iceunit` is now `iceunit-site` and `iceunit-preview` is now
+  `iceunit-site-preview`; earlier entries use the old names.)
 - [x] wrangler config: preview and env.production, route iceunit.com/*
   (2026-12-08: `wrangler.jsonc`, `iceunit-preview` with workers_dev,
   `env.production` `iceunit` with route `iceunit.com/*`, zone

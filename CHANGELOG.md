@@ -3,6 +3,14 @@
 All notable changes to iceunit.com are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- The Cloudflare Workers say what they are: `iceunit` is now `iceunit-site` and
+  `iceunit-preview` is now `iceunit-site-preview`. The route and the site are
+  unchanged.
+
 ## [0.0.2]
 
 ### Added
