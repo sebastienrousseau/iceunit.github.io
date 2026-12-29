@@ -1,8 +1,8 @@
 ---
 title: "Hardware Specifications | CachyOS on MacBook Air 2020"
-description: "Hardware specifications for the MacBook Air 2020 including Intel Ice Lake CPU, Apple T2 chip, BCM4377b Wi-Fi, and ACPI fan path."
-keywords: "Hardware Specifications, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "Hardware specifications for the MacBook Air 2020: Intel Ice Lake CPU, Apple T2 bridge (apple_bce and t2bce), BCM4377b Wi-Fi, and Niri Retina scaling."
+keywords: "Hardware Specifications, MacBookAir9,1, CachyOS, MacBook Air 2020, T2, t2bce"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
 locale: "en_GB"
@@ -12,8 +12,8 @@ schema: "page"
 schema_type: "TechArticle"
 changefreq: "monthly"
 headline: "Hardware Specifications"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Getting Started"
 section: "Guide"
@@ -142,58 +142,44 @@ side_5_2_cur: ""
 
 | Component | Specification | Driver / Module |
 |---|---|---|
-| **Model** | Apple MacBook Air 2020 (MacBookAir9,1) | — |
-| **CPU** | Intel Core i5-1030NG7 @ 1.10GHz (Ice Lake) | `intel_idle`, `intel_pstate` |
-| **Graphics** | Intel Iris Plus Graphics G7 (Ice Lake) | `i915` |
-| **Security / Audio** | Apple T2 Bridge & Secure Enclave | `apple_bce` |
-| **Wi-Fi** | Broadcom BCM4377b | `brcmfmac` |
-| **Bluetooth** | Broadcom BRCM4377 | `hci_bcm4377` |
-| **Storage** | Apple NVMe (nvme0n1) | `nvme` |
-| **Bootloader** | Limine 10.8.2 | `limine-entry-tool` |
-| **Audio** | Apple T2 Audio via apple-bce | PipeWire 1.6.0 |
-| **Swap** | ZRAM 15.4G (zstd) | `zram-generator` |
+| **Model** | Apple MacBook Air 2020 (`MacBookAir9,1`) | Apple T2 platform |
+| **CPU** | Intel Core `i5-1030NG7` @ 1.10 GHz (Ice Lake) | `intel_idle`, `intel_pstate` |
+| **Graphics** | Intel Iris Plus Graphics G7 (Ice Lake) | `i915` (`enable_guc=3`) |
+| **Security / Audio** | Apple T2 Bridge & Secure Enclave | `apple_bce` / `t2bce` |
+| **Desktop / Shell** | Niri + Dux Shell (`dux-shell`) + `greetd-tuigreet` | Wayland (`eDP-1` `2560x1600` @ `1.6x`) |
+| **Wi-Fi** | Broadcom `BCM4377b` (`fiji`) | `brcmfmac` (`feature_disable=0x82000`) + `iwd` |
+| **Bluetooth** | Broadcom `BRCM4377` | `hci_bcm4377` |
+| **Storage** | Apple NVMe (`nvme0n1`) | `nvme` + BTRFS `zstd:1` |
+| **Bootloader** | Limine 10.8.2 | `limine-entry-tool` + `limine-snapper-sync` |
+| **Audio** | Apple T2 Audio DSP | PipeWire `48 kHz` (`quantum=1024`) |
+| **Swap** | ZRAM 15.4 GB (`zstd`) | `zram-generator` (`vm.swappiness=133`) |
 
 ## Key Hardware Notes
 
-### Apple T2 Chip
+### Apple T2 Chip (`apple_bce` and `t2bce`)
 
-The T2 is a custom ARM-based security chip that sits between Linux and several hardware components including:
+The T2 is an ARM-based controller sitting between Linux and internal peripherals:
 
-- **Keyboard and trackpad** — communicated over a PCIe-to-USB bridge (`apple_bce`)
-- **Audio** — T2 acts as an audio DSP; the `apple-bce` driver exposes it as a standard ALSA device
-- **Storage** — the NVMe controller is behind the T2; works transparently once booted
-- **Touch ID** — not supported on Linux; the Secure Enclave cannot be accessed
+- **Keyboard and Force Touch trackpad**: exposed over a PCIe Virtual Host Controller Interface (`apple_bce` on older kernels, or `t2bce_core` + `t2bce_vhci` on newer modular CachyOS kernels).
+- **Audio**: T2 acts as an audio DSP (`apple_bce` / `t2bce_audio`) backed by PipeWire and `apple-t2-audio-config`.
+- **Storage**: the Apple NVMe controller sits behind the T2 and operates at native PCIe speed once Secure Boot is disabled.
+- **Touch ID**: inaccessible from Linux because the T2 Secure Enclave exposes no public Linux interface.
 
-### Fan / Thermal Path
+### Fan / Thermal Path (`APP0001:00`)
 
-Unlike older MacBooks, the fan on the MacBook Air 2020 running kernel 6.19.x-cachyos is exposed via the **ACPI `APP0001:00` device**, not the traditional `applesmc` platform driver:
+On `MacBookAir9,1` running kernel `6.19.x-cachyos`, the fan is exposed via the **ACPI `APP0001:00` device** rather than the legacy `applesmc` platform path:
 
-```
+```text
 /sys/devices/LNXSYSTM:00/LNXSYBUS:00/PNP0A08:00/device:1c/APP0001:00/
-├── fan1_output   ← current fan speed (RPM)
-├── fan1_min      ← minimum fan speed (2700 RPM)
-└── fan1_max      ← maximum fan speed (8000 RPM)
+├── fan1_output   <- current fan speed (RPM)
+├── fan1_min      <- minimum fan speed (2700 RPM)
+└── fan1_max      <- maximum fan speed (8000 RPM)
 ```
 
-This is why `thermald` alone doesn't control the fan correctly — it expects the `applesmc` path. The [Thermal Setup](/guide/thermal-setup/) guide covers this in detail.
+Because `thermald` looks only at the legacy `applesmc` path, `iceunit` drives active fan curves with `mbpfan` while restricting `thermald` to Intel RAPL power capping (see [Thermal Setup](/guide/thermal-setup/)).
 
-### apple_bce Module
+### Broadcom `BCM4377b` Wi-Fi Firmware
 
-`apple_bce` is available as a loadable kernel module on CachyOS. This means:
+The `BCM4377b` (`fiji`) adapter requires Apple's proprietary firmware blobs (`brcmfmac4377b3-pcie.apple,fiji.*` and `brcmbt4377b3-apple,formosa.*`) plus the `feature_disable=0x82000` offload quirk and `iwd` backend. See [Wi-Fi Firmware](/guide/wifi-firmware/).
 
-- `lsmod | grep apple_bce` confirms it is loaded
-- `modprobe -r apple_bce` / `modprobe apple_bce` can be used to reload it (useful after suspend/resume issues)
-- Keyboard, trackpad, and audio work from first boot without any extra steps
-
-### Wi-Fi Firmware
-
-The Broadcom BCM4377b requires proprietary firmware that **cannot be redistributed**. It must be extracted from macOS or downloaded from the arch-mact2 mirror. See [Wi-Fi Firmware](/guide/wifi-firmware/).
-
-Firmware files for this hardware (board ID: **fiji**):
-- `brcmfmac4377b3-pcie.apple,fiji.bin`
-- `brcmfmac4377b3-pcie.apple,fiji.clm_blob`
-- `brcmfmac4377b3-pcie.apple,fiji.txcap_blob`
-- `brcmbt4377b3-apple,formosa.bin` (Bluetooth)
-- `brcmbt4377b3-apple,formosa.ptb` (Bluetooth calibration data)
-
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>

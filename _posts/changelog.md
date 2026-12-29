@@ -1,8 +1,8 @@
 ---
 title: "Changelog | CachyOS on MacBook Air 2020"
-description: "Release history and known issues for the CachyOS MacBook Air 2020 scripts and configuration, from v1.0.0 to the v0.0.2 performance release."
-keywords: "Changelog, iceunit.com, CachyOS, MacBook Air 2020"
-date: "2026-12-08"
+description: "Release history for Iceunit CachyOS MacBook Air 2020 scripts and Niri + Dux Shell configuration, from initial release through v0.0.3."
+keywords: "Changelog, iceunit.com, CachyOS, Niri, Dux Shell, MacBook Air 2020"
+date: "2026-12-29"
 layout: "page"
 language: "en-GB"
 locale: "en_GB"
@@ -12,8 +12,8 @@ schema: "page"
 schema_type: "Article"
 changefreq: "monthly"
 headline: "Changelog"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 name: "CachyOS on MacBook Air 2020"
 short_name: "iceunit"
@@ -83,24 +83,47 @@ nav_3_cur: ""
 nav_4_cur: " aria-current=\"true\""
 nav_5_cur: ""
 ---
-## v0.0.2 — April 2026
+## v0.0.3 - December 2026
+
+### Added
+
+- **Zero-Prerequisite Unified Installer (`install.sh`, `installer/`)**: auto-elevates via `sudo`, bootstraps `go` and `make` on fresh headless CachyOS TTY installs, runs `01-thermal-setup.sh` second to protect the CPU, adds `--minimal`, `--version`, `--manpage`, and `--completions`, and executes `99-verify-install.sh` automatically upon completion.
+- **Niri + Dux Shell (`dux-shell`) Wayland Workstation (`05-desktop-base.sh`, `10-niri-setup.sh`)**: replaces GNOME and GDM with single-batch installation of `niri`, `dux-shell` (`dms`), `xwayland-satellite`, Wayland portals, `greetd` + `greetd-tuigreet` (`pam_gnome_keyring.so` unlock), Retina `2560x1600` `1.6x` output scaling, Force Touch trackpad tuning, Wayland HiDPI `environment.d` defaults, and Ghostty Retina configuration.
+- **Full-Lifecycle Self-Healing Wi-Fi (`02-wifi-firmware.sh`)**: adds `macos-cache`, `live-iso` (with GPT ESP UUID auto-detection), unattended firmware recovery (`backup -> Apple EFI -> SHA-256 verified arch-mact2 package`), `brcmfmac` `feature_disable=0x82000`, and NetworkManager's `iwd` backend.
+- **Power, Storage & Input Polish (`03-optimise.sh`)**: enables `tlp-pd` D-Bus power profiles alongside `tlp`, automatically backs up and tunes BTRFS `/etc/fstab` (`noatime,compress=zstd:1,space_cache=v2,discard=async`) in `--yes` mode, and configures `hid_apple` `fnmode=1`.
+- **Standards & Release Provenance**: adds `GNUmakefile` FHS install contract, `iceunit(1)` manpage and bash/zsh/fish completions, `pkg/` distro recipes (AUR, Homebrew, deb, rpm, Nix), Go fuzz corpus replay, `KEYS.asc`, OpenSSF Scorecard, CycloneDX SBOMs, Sigstore keyless signing, and GitHub SLSA build provenance.
+
+### Changed
+
+- **Dual `apple_bce` / `t2bce` T2 Kernel Bridge**: Go installer preflight, `macbook-suspend-fix.service`, `08-maintenance.sh`, and `99-verify-install.sh` now detect both monolithic `apple_bce` and modular `t2bce` CachyOS kernel modules.
+- **Kernel Parameters (`03-optimise.sh`, `04-bootloader.sh`)**: adds `intel_iommu=on iommu=pt` and removes lingering `pcie_aspm=off` from bootloader defaults.
+- **Thermal Conflict Guard (`01-thermal-setup.sh`)**: disables conflicting `t2fanrd.service` when enabling `mbpfan`.
+- **Security Dependencies**: upgrades `golang.org/x/sys` to `0.44.0` (`GO-2026-5024`, Go `1.25.0`) and `vite` to `^6.4.6` (`GHSA-p4f5-76q4-ffq7`).
+
+### Fixed
+
+- Resolves all 7 ShellCheck `0.12.0` `SC2337` `pipefail` + `grep -q` races, fixes fresh-install `--yes` handling for optional LUKS2 vaults, and resolves `SUDO_USER` `/root` home-directory bugs across `00-ai-dev-workstation.sh`, `40-dotfiles-link.sh`, and `50-mise-plugins.sh`.
+
+---
+
+## v0.0.2 - April 2026
 
 ### Performance
 
 - Batch `pacman -Qq` queries into a single fork with associative-array lookups (`00-system-init.sh`, `03-optimise.sh`, `99-verify-install.sh`)
-- Add 24-hour TTL cache for mirror ranking — skip re-ranking when mirrorlist is fresh (`00-system-init.sh`, `08-maintenance.sh`)
+- Add 24-hour TTL cache for mirror ranking - skip re-ranking when mirrorlist is fresh (`00-system-init.sh`, `08-maintenance.sh`)
 - Replace unbounded `strings.Builder` with fixed-capacity ring buffer (100 lines) in Go installer
 - Replace sequential `io.MultiReader` with concurrent stdout/stderr goroutines in Go installer
 - Resolve `projectRoot` once at startup instead of per-task in Go installer
 
 ### Fixed
 
-- `vm.swappiness` `10` → `133` — correct value for ZRAM (compressed-RAM swap benefits from aggressive swapping)
-- `vm.dirty_writeback_centisecs` / `vm.dirty_expire_centisecs` `6000` → `1500` — better responsiveness without excessive NVMe wear
-- Removed `autodefrag` from BTRFS mount recommendations — causes write amplification on NVMe with no seek benefit
-- Removed `pcie_aspm=off` from kernel cmdline — blanket disable kills 10-15% battery life
-- Set TLP `PCIE_ASPM_ON_BAT=powersupersave` — per-device ASPM management by TLP replaces global kernel disable
-- Fixed `tests/Dockerfile.unit` — missing `COPY tests/helpers/` and `COPY tests/contracts/` directives
+- `vm.swappiness` `10` -> `133` - correct value for ZRAM (compressed-RAM swap benefits from aggressive swapping)
+- `vm.dirty_writeback_centisecs` / `vm.dirty_expire_centisecs` `6000` -> `1500` - better responsiveness without excessive NVMe wear
+- Removed `autodefrag` from BTRFS mount recommendations - causes write amplification on NVMe with no seek benefit
+- Removed `pcie_aspm=off` from kernel cmdline - blanket disable reduces battery life by 10-15%
+- Set TLP `PCIE_ASPM_ON_BAT=powersupersave` - per-device ASPM management by TLP replaces global kernel disable
+- Fixed `tests/Dockerfile.unit` - missing `COPY tests/helpers/` and `COPY tests/contracts/` directives
 
 ### Docs
 
@@ -109,47 +132,24 @@ nav_5_cur: ""
 
 ---
 
-## v1.1.0 — March 2026
+## v1.1.0 - March 2026
 
 ### Added
-- `--dry-run` flag on all scripts — preview actions without modifying the system
-- `--help` flag on all scripts — display usage information
-- 230 unit tests using bats-core with full mock framework (`tests/*.bats`)
-- Docker-based unit test container (`tests/Dockerfile.unit`) on Arch Linux
-- Docker-based integration test container (`tests/Dockerfile.integration`) on Arch Linux with real packages
-- Consolidated CI workflow (`.github/workflows/tests.yml`) with ShellCheck, unit tests, and integration tests
-- Unit tests for all 6 workstation scripts (`tests/w*.bats`)
-- Expanded integration tests covering workstation dry-run and additional core scripts
-- Testing section in README, CONTRIBUTING, and scripts overview docs
+
+- `--dry-run` and `--help` flags across all scripts
+- 230 unit tests using `bats-core` with full mock framework (`tests/*.bats`)
+- Docker-based unit and integration test containers on Arch Linux
+- Consolidated CI workflow (`.github/workflows/tests.yml`)
 
 ### Fixed
+
 - `02-wifi-firmware.sh`: replaced glob patterns in backup/restore with `find` commands for fish shell compatibility
 - `03-optimise.sh`: replaced `sudo -u "$SUDO_USER"` with direct `HOME` override to avoid hanging AUR helpers
-- `05-mount-vault.sh`: added `$USER` fallback via `whoami` for environments where `$USER` is unset (e.g. Docker containers)
-- `tests/integration/run-all.sh`: fixed `((PASS++))` arithmetic causing `set -e` to exit when counter is zero
+- `05-mount-vault.sh`: added `$USER` fallback via `whoami` for container environments
+- `tests/integration/run-all.sh`: fixed `((PASS++))` arithmetic under `set -e`
 
 ---
 
-## v1.0.0 — March 2026
+## v1.0.0 - March 2026
 
-Initial public release. All scripts field-tested on MacBook Air 2020 (MacBookAir9,1) running CachyOS kernel 6.19.x.
-
-### Added
-- `00-setup-vault.sh` — first-time LUKS2 encrypted vault setup with interactive size selection
-- `01-thermal-setup.sh` — mbpfan installation and fan curve configuration for APP0001:00 ACPI path
-- `02-wifi-firmware.sh` — BCM4377b firmware verify, backup, restore, and re-install
-- `03-optimise.sh` — Ice Lake kernel params, TLP drop-in, PipeWire T2 audio config, suspend fix service
-- `04-bootloader.sh` — Limine management, optional rEFInd install, EFI boot order management
-- `05-mount-vault.sh` — unlock and mount LUKS2 code vault
-- `06-unmount-vault.sh` — lock and unmount LUKS2 code vault
-- VitePress documentation site
-
-### Fixed
-- Replaced all glob patterns (`applesmc.*`) with `find` commands for fish shell compatibility
-- Removed `sudo -u` AUR helper calls (paru/yay hang when called via sudo -u inside sudo session)
-- Fan sysfs path now detected dynamically via ACPI path instead of hardcoded `applesmc.768`
-- mbpfan config uses `coretemp` sensors only (applesmc TC* sensors not available via expected path on 6.19.x)
-
-### Known Issues
-- Webcam support varies by kernel version — check T2 Linux roadmap
-- Thunderbolt-specific features limited
+Initial public release. All scripts field-tested on MacBook Air 2020 (`MacBookAir9,1`) running CachyOS kernel `6.19.x`.

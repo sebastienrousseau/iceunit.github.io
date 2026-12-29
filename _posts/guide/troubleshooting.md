@@ -177,14 +177,18 @@ See [Wi-Fi Firmware](/guide/wifi-firmware/).
 
 ## Keyboard / Trackpad Frozen After Wake
 
-**Cause:** `apple_bce` driver doesn't cleanly reinitialise after suspend/resume.
+**Cause:** `apple_bce` or modular `t2bce` bridge driver needs re-initialisation after suspend/resume.
 
 **Fix (immediate):**
 ```bash
+# Legacy monolithic apple_bce kernels:
 sudo modprobe -r apple_bce && sudo modprobe apple_bce
+
+# Modern modular t2bce kernels:
+sudo modprobe -r t2bce_vhci t2bce_audio && sudo modprobe t2bce_vhci t2bce_audio
 ```
 
-**Fix (permanent):** Run `03-optimise.sh` which installs `macbook-suspend-fix.service` to do this automatically on every resume. See [System Optimisation](/guide/optimisation/) §6.
+**Fix (permanent):** Run `sudo bash scripts/03-optimise.sh --yes` which installs `macbook-suspend-fix.service` supporting both `apple_bce` and `t2bce` automatically on every resume. See [System Optimisation](/guide/optimisation/).
 
 ---
 

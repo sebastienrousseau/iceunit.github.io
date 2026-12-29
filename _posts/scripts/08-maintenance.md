@@ -1,8 +1,8 @@
 ---
 title: "08-maintenance.sh | CachyOS on MacBook Air 2020"
-description: "08-maintenance.sh performs periodic maintenance including system upgrades, T2 health checks, SSD TRIM, cache cleanup, and bootloader integrity verification."
-keywords: "08-maintenance.sh, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "08-maintenance.sh runs periodic upgrades, dual apple_bce and t2bce health checks, NVMe TRIM, package cache cleanup, and Limine audits."
+keywords: "08-maintenance.sh, T2 maintenance, TRIM, Limine, CachyOS, MacBook Air 2020"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
 locale: "en_GB"
@@ -12,8 +12,8 @@ schema: "page"
 schema_type: "SoftwareSourceCode"
 changefreq: "monthly"
 headline: "08-maintenance.sh"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Core Scripts"
 section: "Scripts"
@@ -130,36 +130,28 @@ side_1_12_cur: ""
 ---
 **Status: Recommended**
 
-Periodic maintenance script for keeping your MacBook Air 2020 (MacBookAir9,1) running CachyOS in healthy shape. It covers system upgrades, T2 hardware checks, storage maintenance, and developer environment readiness.
+Periodic maintenance and finalisation module for `MacBookAir9,1` running CachyOS: package upgrades, dual `apple_bce` / `t2bce` T2 bridge health checks, NVMe SSD TRIM, `paccache` pruning, orphan cleanup, systemd failure scan, and Limine integrity verification.
 
 ## Usage
 
 ```bash
-sudo bash scripts/08-maintenance.sh [--dry-run] [--help]
+sudo bash scripts/08-maintenance.sh [--dry-run] [--yes] [--help]
 ```
 
 | Flag | Description |
 |---|---|
 | `--dry-run` | Preview all actions without modifying the system |
+| `--yes` | Unattended finalisation mode (skips redundant full upgrade right after `00-system-init.sh`) |
 | `--help` | Show usage information and exit |
 
 ## What It Does
 
-1. **System Upgrade** — ranks mirrors (skipped if mirrorlist is less than 24 hours old), then runs a full `paru -Syu` (or `yay`/`pacman` fallback) as the real user via `runuser`.
-2. **T2 Hardware Health** — read-only checks: `apple_bce` module loaded, `mbpfan` service active, fan speed from sysfs.
-3. **SSD TRIM** — runs `fstrim -va` on all mounted volumes.
-4. **Package Cache Cleanup** — keeps 2 versions of installed packages (`paccache -rk2`) and removes all cached uninstalled packages (`paccache -ruk0`). Skips gracefully if `paccache` is not installed.
-5. **Orphan Removal** — detects and removes orphaned packages (`pacman -Qtdq`). Skips if none found.
-6. **Failed Systemd Units** — read-only scan for any failed units.
-7. **Journal Vacuum** — cleans journal entries older than 3 days.
-8. **Limine Bootloader Integrity** — read-only verification of `limine.conf`, kernel entry, and `limine-entry-tool` availability.
-9. **Git Signing Readiness** — read-only check of GPG agent, signing key, and `commit.gpgsign` for the real user.
-
-## Prerequisites
-
-- Root access (run with `sudo` or via `make maintenance`).
-- An AUR helper (`paru` or `yay`) for system upgrades.
-- `pacman-contrib` for package cache cleanup (`paccache`).
+1. **System Upgrade**: ranks mirrors when `/etc/pacman.d/mirrorlist` is older than 24 hours, then runs `paru -Syu` (or `yay`/`pacman`) when invoked interactively.
+2. **T2 Hardware Health**: verifies either `t2bce` or `apple_bce` is loaded, checks `mbpfan.service`, and reads current fan RPM from `APP0001:00`.
+3. **NVMe TRIM**: executes `fstrim -va`.
+4. **Package Cache & Orphans**: keeps two package versions (`paccache -rk2`), drops uninstalled cache (`paccache -ruk0`), and removes orphaned dependencies.
+5. **Systemd & Journal Health**: checks for failed systemd units and vacuums logs older than 3 days.
+6. **Limine & Git Signing**: verifies `/boot/limine.conf` kernel entries and checks GPG/SSH git signing configuration for the desktop user.
 
 <div class="callout callout-tip" role="note">
 
@@ -169,4 +161,4 @@ View the full source on [GitHub](https://github.com/sebastienrousseau/iceunit/bl
 
 </div>
 
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>

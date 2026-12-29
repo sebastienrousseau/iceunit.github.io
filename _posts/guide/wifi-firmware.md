@@ -1,8 +1,8 @@
 ---
 title: "Wi-Fi Firmware | CachyOS on MacBook Air 2020"
-description: "Install Broadcom BCM4377b Wi-Fi and Bluetooth firmware on the MacBook Air 2020 from the arch-mact2 mirror or macOS."
-keywords: "Wi-Fi Firmware, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "Cache, activate, and auto-heal Broadcom BCM4377b Wi-Fi firmware on the MacBook Air 2020 with brcmfmac 0x82000 and NetworkManager iwd."
+keywords: "Wi-Fi Firmware, BCM4377b, iwd, brcmfmac, CachyOS, MacBook Air 2020, T2"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
 locale: "en_GB"
@@ -12,8 +12,8 @@ schema: "page"
 schema_type: "TechArticle"
 changefreq: "monthly"
 headline: "Wi-Fi Firmware"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Pre-Installation"
 section: "Guide"
@@ -138,80 +138,68 @@ side_4_3_cur: ""
 side_5_1_cur: ""
 side_5_2_cur: ""
 ---
-The Broadcom BCM4377b requires proprietary firmware files that cannot be bundled with the kernel or redistributed. They must be sourced from macOS or from the arch-mact2 community mirror.
+The Broadcom `BCM4377b` wireless card (`fiji`) requires proprietary Apple firmware blobs that Linux distributions cannot bundle on the ISO, plus two runtime stability settings (`brcmfmac` `feature_disable=0x82000` and NetworkManager's `iwd` backend) to prevent 5 GHz disconnects.
 
-## Firmware Files Required
-
-The MacBook Air 2020 uses board ID **fiji**. The following files must be present in `/lib/firmware/brcm/`:
+## Required Firmware Files (`/lib/firmware/brcm/`)
 
 | File | Purpose |
 |---|---|
 | `brcmfmac4377b3-pcie.apple,fiji.bin` | Main Wi-Fi firmware |
-| `brcmfmac4377b3-pcie.apple,fiji.clm_blob` | Channel/regulatory data |
-| `brcmfmac4377b3-pcie.apple,fiji.txcap_blob` | Transmit calibration |
+| `brcmfmac4377b3-pcie.apple,fiji.clm_blob` | Channel and regulatory data |
+| `brcmfmac4377b3-pcie.apple,fiji.txcap_blob` | Transmit power calibration |
 | `brcmbt4377b3-apple,formosa.bin` | Bluetooth firmware |
 | `brcmbt4377b3-apple,formosa.ptb` | Bluetooth calibration data |
 
-## Option 1 — Install via Package (Recommended)
+## Full-Lifecycle Wi-Fi Workflow (`02-wifi-firmware.sh`)
 
-The `arch-mact2` mirror provides a `apple-bcm-firmware` package that contains firmware for all supported Apple Macs:
+### 1. Before Booting the USB (From macOS)
+
+Cache your Mac's own firmware blobs onto the Apple EFI partition so the CachyOS Live USB has offline Wi-Fi immediately:
 
 ```bash
-# The script handles this automatically
-bash scripts/02-wifi-firmware.sh install-pkg
+# Using iceunit on macOS:
+bash scripts/02-wifi-firmware.sh macos-cache
+
+# Or directly with the upstream t2linux helper:
+curl -fsSL https://wiki.t2linux.org/tools/firmware.sh -o /tmp/fw.sh && bash /tmp/fw.sh copy_to_efi
 ```
 
-Or manually:
+### 2. Inside the CachyOS Live USB
+
+Auto-detect the Apple ESP, extract cached firmware, and activate `iwd`:
+
 ```bash
-# Add the t2linux repo to /etc/pacman.conf first, then:
-sudo pacman -Sy apple-bcm-firmware
+sudo bash scripts/02-wifi-firmware.sh live-iso
 ```
 
-## Option 2 — Extract from macOS
+### 3. On Installed CachyOS (Automatic Self-Heal)
 
-If you have access to a macOS partition (or Time Machine backup):
+During `bash install.sh`, `02-wifi-firmware.sh` automatically heals missing firmware (`local backup -> cached Apple EFI -> SHA-256 verified arch-mact2 package`) and writes both stability configs:
+
+- `/etc/modprobe.d/brcmfmac.conf`: `options brcmfmac feature_disable=0x82000`
+- `/etc/NetworkManager/conf.d/wifi_backend.conf`: `[device]` / `wifi.backend=iwd`
+
+You can also run subcommands directly:
 
 ```bash
-# macOS firmware location
-/usr/share/firmware/wifi/
-
-# Copy the relevant files
-sudo cp /Volumes/Macintosh\ HD/usr/share/firmware/wifi/C-4377__s-B3/*.bin \
-    /lib/firmware/brcm/
-
-# Reload firmware
-sudo modprobe -r brcmfmac && sudo modprobe brcmfmac
+sudo bash scripts/02-wifi-firmware.sh install-pkg   # SHA-256 verified download + iwd config
+sudo bash scripts/02-wifi-firmware.sh configure     # Apply 0x82000 + iwd when firmware exists
+bash scripts/02-wifi-firmware.sh backup             # Back up blobs to ~/.config/firmware-backup/
+sudo bash scripts/02-wifi-firmware.sh restore       # Restore from backup
 ```
 
-## Verifying Firmware is Loaded
+## Verifying Firmware & `iwd`
 
 ```bash
-# Check Wi-Fi device is recognised
-ip link show | grep wlan
-
-# Check for firmware errors in kernel log
+bash scripts/02-wifi-firmware.sh verify
 sudo dmesg | grep -i brcmfmac | tail -20
-
-# List Wi-Fi networks
-nmcli device wifi list
 ```
 
-Expected kernel log output (no errors):
-```
+Expected kernel log output:
+
+```text
 brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4377b3-pcie.apple,fiji
 brcmfmac 0000:01:00.0: Direct firmware load for brcm/... succeeded
 ```
 
-## Backup and Restore
-
-The `02-wifi-firmware.sh` script supports backup and restore to preserve your firmware across reinstalls:
-
-```bash
-# Backup current firmware to ~/.config/firmware-backup/brcm/
-bash scripts/02-wifi-firmware.sh backup
-
-# Restore from backup
-bash scripts/02-wifi-firmware.sh restore
-```
-
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>

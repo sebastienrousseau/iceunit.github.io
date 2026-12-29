@@ -3,13 +3,33 @@
 All notable changes to iceunit.com are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.0.3] - 2026-12-29
+
+### Added
+
+- Minimal CachyOS headless installation workflow (`Limine`, `No Desktop`,
+  `4096 MiB` `/boot`, `btrfs` `/`, and `bash install.sh` / `--minimal`) on
+  `/guide/installation/` and `/guide/partition-layout/`.
+- `/workstation/10-niri-setup/` reference page with a `DIAGRAM-STANDARD.md`
+  Mermaid configuration graph, Retina `1.6x` output details, and `Command (⌘)`
+  keybinding table.
+- 301 redirect in `static/_redirects` from retired
+  `/workstation/10-gnome-productivity/` to `/workstation/10-niri-setup/`.
 
 ### Changed
 
-- The Cloudflare Workers say what they are: `iceunit` is now `iceunit-site` and
-  `iceunit-preview` is now `iceunit-site-preview`. The route and the site are
-  unchanged.
+- Synced guide, scripts, workstation, home page, and `/changelog/` content with
+  `sebastienrousseau/iceunit` `v0.0.3`: Niri + Dux Shell + `greetd-tuigreet`,
+  dual `apple_bce` / `t2bce` kernel bridge support, self-healing Broadcom
+  `BCM4377b` Wi-Fi (`macos-cache`, `live-iso`, `feature_disable=0x82000`, `iwd`),
+  `tlp-pd` D-Bus power profiles, and `hid_apple` `fnmode=1`.
+- Cloudflare Workers named by product and type (`iceunit-site` and
+  `iceunit-site-preview`).
+
+### Removed
+
+- Retired `/workstation/10-gnome-productivity/` page (redirected via 301 to
+  `/workstation/10-niri-setup/`).
 
 ## [0.0.2]
 
