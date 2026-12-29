@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -194,6 +194,11 @@ bash install.sh
 # Or minimal laptop desktop (core T2 hardware + Niri + Dux Shell + greetd only):
 bash install.sh --minimal
 ```
+
+<figure class="banner-figure">
+  <img src="https://cloudcdn.pro/iceunit/v1/images/demo-0.0.3.gif" width="1200" height="640" alt="Terminal recording of iceunit 0.0.3 running bash install.sh --minimal on MacBookAir9,1 with live Bubble Tea progress bar and post-install health audit" loading="lazy" />
+  <figcaption><strong>Interactive TUI walkthrough: running <code>bash install.sh --minimal</code> and the post-install T2 health audit</strong></figcaption>
+</figure>
 
 `install.sh` automatically elevates via `sudo`, bootstraps `go` and `make`, runs [Thermal Setup](/guide/thermal-setup/) immediately after core package sync, auto-heals missing Wi-Fi firmware, tunes BTRFS `/etc/fstab`, deploys and validates [Niri + Dux Shell](/workstation/10-niri-setup/), runs the [System Health Audit](/scripts/99-verify-install/), and prompts you to `sudo reboot` into **`tuigreet` -> Niri + Dux Shell**:
 
