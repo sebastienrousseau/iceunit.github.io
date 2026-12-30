@@ -3,15 +3,16 @@
 # CachyOS on MacBook Air 2020 Website Runbook
 
 Domain: iceunit.com · Repository: sebastienrousseau/iceunit.github.io ·
-Worker: iceunit
-Last verified: 2026-12-08
+Worker: iceunit-site
+Last verified: 2026-12-29
 
 Part 2 of `WEBSITE-STANDARD.md` with the placeholders filled:
 {{SITE}} CachyOS on MacBook Air 2020 (iceunit.com), {{OUTPUT_DIR}}
 `public`, {{CONTACT}}
 <https://github.com/sebastienrousseau/iceunit/security/advisories/new>,
 {{POLICY_URL}} <https://github.com/sebastienrousseau/iceunit/security/policy>,
-{{RETIRED}} `/troubleshooting` to `/guide/troubleshooting/` and
+{{RETIRED}} `/troubleshooting` to `/guide/troubleshooting/`,
+`/workstation/10-gnome-productivity` to `/workstation/10-niri-setup/`, and
 `/feed.xml` to `/rss.xml`. Until this site, iceunit.com was a VitePress
 site published by GitHub Pages from the library repository
 sebastienrousseau/iceunit; its pages move here unchanged, at the same
@@ -158,3 +159,9 @@ paths with a trailing slash.
   URL 200, `/no-such-page` 404, `/troubleshooting` and `/feed.xml` 301.
   iceunit.com still serves the VitePress build from GitHub Pages
   (`x-github-request-id` present).
+- 2026-12-29: synced v0.0.3 Niri + Dux Shell (`dux-shell`), minimal CachyOS
+  installation guide, self-healing Broadcom `BCM4377b` Wi-Fi (`macos-cache`,
+  `live-iso`, `0x82000`, `iwd`), dual `apple_bce`/`t2bce` bridge docs, and
+  `tlp-pd` power profile guides from `sebastienrousseau/iceunit`; replaced
+  `/workstation/10-gnome-productivity/` with `/workstation/10-niri-setup/`
+  and added 301 redirect in `static/_redirects`.

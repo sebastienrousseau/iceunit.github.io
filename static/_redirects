@@ -1,4 +1,6 @@
-# Retired URLs of the VitePress site, answered by Workers static assets.
+# Retired URLs of the VitePress and pre-v0.0.3 sites, answered by Workers static assets.
 /troubleshooting /guide/troubleshooting/ 301
 /troubleshooting/ /guide/troubleshooting/ 301
+/workstation/10-gnome-productivity /workstation/10-niri-setup/ 301
+/workstation/10-gnome-productivity/ /workstation/10-niri-setup/ 301
 /feed.xml /rss.xml 301

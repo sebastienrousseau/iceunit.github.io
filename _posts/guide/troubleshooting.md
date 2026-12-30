@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -177,14 +177,18 @@ See [Wi-Fi Firmware](/guide/wifi-firmware/).
 
 ## Keyboard / Trackpad Frozen After Wake
 
-**Cause:** `apple_bce` driver doesn't cleanly reinitialise after suspend/resume.
+**Cause:** `apple_bce` or modular `t2bce` bridge driver needs re-initialisation after suspend/resume.
 
 **Fix (immediate):**
 ```bash
+# Legacy monolithic apple_bce kernels:
 sudo modprobe -r apple_bce && sudo modprobe apple_bce
+
+# Modern modular t2bce kernels:
+sudo modprobe -r t2bce_vhci t2bce_audio && sudo modprobe t2bce_vhci t2bce_audio
 ```
 
-**Fix (permanent):** Run `03-optimise.sh` which installs `macbook-suspend-fix.service` to do this automatically on every resume. See [System Optimisation](/guide/optimisation/) §6.
+**Fix (permanent):** Run `sudo bash scripts/03-optimise.sh --yes` which installs `macbook-suspend-fix.service` supporting both `apple_bce` and `t2bce` automatically on every resume. See [System Optimisation](/guide/optimisation/).
 
 ---
 

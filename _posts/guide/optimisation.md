@@ -1,8 +1,8 @@
 ---
 title: "System Optimisation | CachyOS on MacBook Air 2020"
-description: "Post-install optimisation for the MacBook Air 2020 with kernel parameters, TLP, PipeWire audio, sysctl tuning, and suspend fix."
-keywords: "System Optimisation, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "Post-install tuning for the MacBook Air 2020: Ice Lake kernel params, TLP + tlp-pd D-Bus profiles, PipeWire audio, BTRFS fstab, and T2 resume."
+keywords: "System Optimisation, TLP, tlp-pd, PipeWire, BTRFS, CachyOS, MacBook Air 2020, T2"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
 locale: "en_GB"
@@ -12,8 +12,8 @@ schema: "page"
 schema_type: "TechArticle"
 changefreq: "monthly"
 headline: "System Optimisation"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Post-Installation"
 section: "Guide"
@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -138,137 +138,71 @@ side_4_3_cur: ""
 side_5_1_cur: ""
 side_5_2_cur: ""
 ---
-The `03-optimise.sh` script applies post-install optimisations specific to the MacBook Air 2020 running CachyOS. It can be run as root for full system tuning, or as a normal user for audio-only configuration.
+The [`03-optimise.sh`](/scripts/03-optimise/) module applies post-install kernel, power, audio, storage, and input optimisations calibrated for the 2020 Intel MacBook Air (`MacBookAir9,1`).
 
 ## Running
 
-The optimisation script is now included in the unified interactive installer. You can run everything at once with:
+Included automatically in `bash install.sh`, or run standalone:
 
 ```bash
-make install
-```
+# Full system optimisation (with unattended fstab & tlp-pd setup)
+sudo bash scripts/03-optimise.sh --yes
 
-If you prefer to run it individually:
-
-```bash
-# Full optimisation (kernel, TLP, BTRFS, sleep, packages)
-sudo bash scripts/03-optimise.sh
-
-# Audio fix only (no root required)
+# Audio buffer config only (user-scoped, no root required)
 bash scripts/03-optimise.sh --audio-only
 systemctl --user restart pipewire pipewire-pulse
 ```
 
-## What the Script Does
+## What the Script Configures
 
-### 1. Kernel Parameters
-
-Adds the following to `/etc/kernel/cmdline` (read by `limine-entry-tool`):
+### 1. Ice Lake & T2 Kernel Parameters (`/etc/kernel/cmdline`)
 
 | Parameter | Purpose |
 |---|---|
-| `intel_idle.max_cstate=4` | Allow efficient C-states while avoiding audio pops |
-| `snd_hda_intel.power_save=0` | Disable HDA power save for T2 audio stability |
-| `mem_sleep_default=deep` | Use deep sleep (S3-equivalent) by default |
+| `intel_idle.max_cstate=4` | Efficient C-states while preventing T2 audio DMA pops |
+| `snd_hda_intel.power_save=0` | Disables HDA power gating for T2 audio stability |
+| `mem_sleep_default=deep` | Selects S3-equivalent deep sleep by default |
+| `intel_iommu=on` | Enables Intel VT-d DMA isolation required by the T2 PCIe bridge |
+| `iommu=pt` | Pass-through IOMMU mode for low-overhead NVMe and Iris Plus GPU access |
 
 <div class="callout callout-info" role="note">
 
 **Limine integration**
 
-Do not edit `/boot/limine.conf` directly. The script updates `/etc/kernel/cmdline` and `limine-entry-tool` regenerates boot entries automatically on kernel updates.
+`03-optimise.sh` updates `/etc/kernel/cmdline` and runs `limine-entry-tool` when installed so boot entries stay synchronised across kernel upgrades.
 
 </div>
 
-### 2. sysctl Tuning
-
-Writes `/etc/sysctl.d/99-macbook-air-2020.conf`:
+### 2. ZRAM & NVMe `sysctl` Rules (`/etc/sysctl.d/99-macbook-air-2020.conf`)
 
 | Setting | Value | Rationale |
 |---|---|---|
-| `vm.swappiness` | `133` | ZRAM is 15.4 GB — high value maximises compressed-RAM utilisation |
-| `vm.vfs_cache_pressure` | `50` | Retain filesystem cache longer |
-| `vm.dirty_writeback_centisecs` | `1500` | Balance NVMe wear with responsiveness for BTRFS |
-| `vm.dirty_expire_centisecs` | `1500` | Match writeback interval |
-| `net.core.netdev_max_backlog` | `4096` | Network performance |
-| `net.ipv4.tcp_fastopen` | `3` | Enable TCP Fast Open (client + server) |
-| `kernel.nmi_watchdog` | `0` | Reduce overhead (nowatchdog already in cmdline) |
+| `vm.swappiness` | `133` | Maximises 15.4 GB `zstd` ZRAM compressed-RAM utilisation |
+| `vm.vfs_cache_pressure` | `50` | Retains directory/inode caches longer |
+| `vm.dirty_writeback_centisecs` | `1500` | Balances responsiveness with Apple NVMe wear |
+| `vm.dirty_expire_centisecs` | `1500` | Matches writeback interval |
+| `net.core.netdev_max_backlog` | `4096` | Prevents packet drops on bursty Wi-Fi traffic |
+| `net.ipv4.tcp_fastopen` | `3` | Enables TCP Fast Open for client and server sockets |
+| `kernel.nmi_watchdog` | `0` | Eliminates periodic NMI interrupt overhead |
 
-### 3. TLP Power Management
+### 3. TLP + `tlp-pd` D-Bus Power Profiles
 
-Writes `/etc/tlp.d/10-macbook-air-2020.conf` with Ice Lake-specific settings:
+Writes `/etc/tlp.d/10-macbook-air-2020.conf` (`USB_AUTOSUSPEND=0` to prevent T2 VHCI keyboard freezes, Wi-Fi power save off, `PCIE_ASPM_ON_BAT=powersupersave`) and enables **`tlp-pd.service`** alongside `tlp.service` (masking conflicting standalone `power-profiles-daemon` in `--yes` mode). Dux Shell Control Center switches between Power Saver, Balanced, and Performance profiles directly over D-Bus.
 
-- **CPU governor:** `performance` on AC, `powersave` on battery
-- **CPU boost:** enabled on AC, disabled on battery
-- **Wi-Fi power management:** disabled (BCM4377b disconnects under power management)
-- **USB autosuspend:** disabled (`USB_AUTOSUSPEND=0`) for T2 BCE bridge stability
-- **Sound power save:** disabled on both AC and battery (prevents T2 audio crackling)
-- **PCIe ASPM:** `default` on AC, `powersupersave` on battery (managed per-device by TLP for 10-15% battery savings)
+### 4. PipeWire Audio Buffer (`10-t2-macbook-audio.conf`)
 
-### 4. PipeWire Audio Fix
+Writes `~/.config/pipewire/pipewire.conf.d/10-t2-macbook-audio.conf` for the desktop user (`48000 Hz`, `quantum=1024`, `min-quantum=256`, `max-quantum=2048`) to eliminate T2 audio xruns.
 
-Writes `~/.config/pipewire/pipewire.conf.d/10-t2-macbook-audio.conf`:
+### 5. Automatic BTRFS `/etc/fstab` Tuning
 
-```ini
-context.properties = {
-    default.clock.rate          = 48000
-    default.clock.quantum       = 1024
-    default.clock.min-quantum   = 256
-    default.clock.max-quantum   = 2048
-}
-```
+Backs up `/etc/fstab` to `/etc/fstab.bak`, applies `noatime` live via `mount -o remount,noatime /`, and in `--yes` mode updates BTRFS entries automatically to include `noatime,compress=zstd:1,space_cache=v2,discard=async`.
 
-This increases the audio buffer to prevent xruns (crackling/pops) on the `apple-bce` audio path. The minimum quantum is 256 frames, not 1024 — this allows low-latency applications to request smaller buffers when needed.
+### 6. Dual-Driver Suspend Service & Apple Media Keys
 
-### 5. BTRFS Mount Options
+Installs `/etc/systemd/system/macbook-suspend-fix.service` supporting **both** `t2bce_vhci`/`t2bce_audio` and `apple-bce` on wake (never unloading `brcmfmac`), and writes `/etc/modprobe.d/hid_apple.conf` (`options hid_apple fnmode=1`) so brightness and media keys work without holding `Fn`.
 
-The script displays recommended mount options for `/etc/fstab` but does **not** edit fstab automatically (too risky). It applies `noatime` live via `mount -o remount`.
+### 7. Intel Iris Plus G7 Firmware Offload & UTC RTC
 
-Recommended fstab options:
-```
-noatime,compress=zstd:1,space_cache=v2,discard=async
-```
+Writes `/etc/modprobe.d/i915.conf` (`options i915 enable_guc=3 enable_fbc=1`) and sets `timedatectl set-local-rtc 0` so dual-booting macOS never shifts system time.
 
-The root UUID is detected automatically via `findmnt`.
-
-### 6. Suspend / Resume Fix
-
-Installs `/etc/systemd/system/macbook-suspend-fix.service`:
-- Runs on every resume from suspend
-- Reloads the `apple-bce` module to restore keyboard/trackpad if they freeze after wake
-
-<div class="callout callout-warning" role="note">
-
-**Warning**
-
-The service only reloads `apple-bce`. Wi-Fi (`brcmfmac`) is **not** reloaded by this service — it generally survives suspend without issues.
-
-</div>
-
-### 7. ZRAM Verification
-
-Confirms that ZRAM is correctly configured (15.4 GB, zstd compression). No changes are made — CachyOS configures this during installation.
-
-### 8. Power Profiles Daemon
-
-Checks whether both TLP and `power-profiles-daemon` are active. If both are running, the script **warns about the conflict** and shows the commands to disable one or the other. It does not disable either service automatically — this is a manual decision.
-
-### 9. Intel i915 GUC/HUC
-
-Enables GPU firmware offloading by writing `options i915 enable_guc=3 enable_fbc=1` to `/etc/modprobe.d/i915.conf`. This offloads GuC (command submission) and HuC (video decode) to the GPU's own firmware, reducing CPU overhead on the Ice Lake Iris Plus.
-
-### 10. RTC UTC Clock Sync
-
-Sets the hardware clock to UTC via `timedatectl set-local-rtc 0`. This ensures correct time handling when dual-booting with macOS, which also expects UTC on modern versions.
-
-## Execution Model
-
-The script has two execution paths:
-
-| Invocation | Sections Run |
-|---|---|
-| `sudo bash 03-optimise.sh` | Kernel params, sysctl, TLP, BTRFS, sleep, packages, ZRAM check, power profiles, then calls `--audio-only` as `$SUDO_USER` |
-| `bash 03-optimise.sh --audio-only` | PipeWire audio config only (user-level, no root) |
-
-Running without sudo applies only the audio fix, ZRAM check, and power profiles check.
-
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>

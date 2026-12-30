@@ -1,8 +1,8 @@
 ---
 title: "Running the Installer | CachyOS on MacBook Air 2020"
-description: "Step-by-step CachyOS installation on the MacBook Air 2020 using Calamares with dual-boot macOS partition guidance."
-keywords: "Running the Installer, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "Minimal CachyOS + Niri + Dux Shell installation on the MacBook Air 2020 using Calamares, Limine, and the zero-prerequisite Iceunit installer."
+keywords: "Running the Installer, Minimal CachyOS, Niri, Dux Shell, MacBook Air 2020, T2"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
 locale: "en_GB"
@@ -12,8 +12,8 @@ schema: "page"
 schema_type: "TechArticle"
 changefreq: "monthly"
 headline: "Running the Installer"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Installation"
 section: "Guide"
@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -138,68 +138,78 @@ side_4_3_cur: ""
 side_5_1_cur: ""
 side_5_2_cur: ""
 ---
-## CachyOS Hello / Calamares
+Install CachyOS with the **bare minimum headless baseline** so zero conflicting display managers, panels, or desktop packages are present, then let `iceunit` provision the complete **Niri + Dux Shell** environment in one command.
 
-Boot from the USB, open the **CachyOS Hello** app, and click **Install System**. This launches the Calamares graphical installer.
+## 1. Pre-Flight Wi-Fi in the CachyOS Live USB
 
-Work through the steps:
+Before launching Calamares in the CachyOS live USB, load your cached Broadcom `BCM4377b` Wi-Fi firmware from the Apple EFI partition and switch NetworkManager to `iwd` (or use iPhone/Android USB tethering, and `iceunit` will download and SHA-256 verify the firmware automatically on first boot):
 
-1. **Location** — timezone and locale
-2. **Keyboard** — layout (the MacBook keyboard is detected automatically via `apple_bce`)
-3. **Partitions** — see below
-4. **Users** — create your user account; keep the username lowercase with no spaces
-5. **Summary** — review and click **Install**
+```bash
+# If you copied iceunit onto your USB stick, one command activates live Wi-Fi:
+sudo bash scripts/02-wifi-firmware.sh live-iso
 
-## Partitions Screen
+# Or extract directly from the cached Apple EFI partition:
+sudo mkdir -p /tmp/apple-wifi-efi
+sudo mount /dev/nvme0n1p1 /tmp/apple-wifi-efi
+sudo bash /tmp/apple-wifi-efi/firmware.sh get_from_efi
+sudo umount /tmp/apple-wifi-efi
+printf '[device]\nwifi.backend=iwd\n' | sudo tee /etc/NetworkManager/conf.d/wifi_backend.conf
+sudo systemctl restart NetworkManager
+```
 
-Choose **Manual partitioning** if you want dual-boot with macOS. Select your existing EFI partition (`nvme0n1p1`) and set:
-- Mount point: `/boot`
-- **Do not format** — this preserves macOS boot files
+Connect to your Wi-Fi network from the live tray before launching the installer.
 
-Create or select the remaining space for the root partition with BTRFS.
+## 2. Exact Minimum Selections in CachyOS Calamares
+
+Open **CachyOS Hello -> Launch Installer** and select **only** these minimal options:
+
+| Installer Screen | Exact Selection | Why |
+|---|---|---|
+| **Bootloader Prompt** | **`Limine`** | Required for `/etc/kernel/cmdline` management and automatic BTRFS snapshot boot entries (`limine-snapper-sync`). |
+| **Desktop Environment** | **`No Desktop`** (headless TTY) | Prevents Calamares from installing GDM, SDDM, Plasma, or Waybar conflicts; `iceunit` provisions Niri + Dux Shell + `greetd-tuigreet`. |
+| **Packages** | Default **`linux-cachyos`** base | `chwd` applies the `macbook-t2` profile and 15.4 GB `zstd` ZRAM automatically. Leave optional desktop/gaming groups unchecked. |
+| **Partitions** | **`Manual Partitioning`** | Leave Apple's 300 MB `nvme0n1p1` unmounted (**Keep**). In Free Space create: **1)** `4096 MiB` `FAT32` at `/boot` (`boot` flag), and **2)** rest as `btrfs` at `/`. |
+| **Users** | Lowercase user, **Autologin OFF** | Keep *"Log in automatically"* **unchecked** so `greetd` + `tuigreet` unlocks `gnome-keyring` via PAM on login. |
 
 <div class="callout callout-warning" role="note">
 
-**Do not format the EFI partition**
+**Do not format Apple's EFI partition**
 
-The EFI partition contains macOS bootloader files. Formatting it will prevent macOS from booting. Set the mount point only, not the format flag.
-
-</div>
-
-## Kernel Selection
-
-During the CachyOS install, select the **linux-cachyos** kernel (BORE scheduler). This is the kernel all scripts and this guide are tested against.
-
-## First Boot
-
-After install, the system boots into Limine. See [Bootloader](/guide/bootloader/) for configuration and snapshot recovery. Select **CachyOS** from the boot menu.
-
-<div class="callout callout-danger" role="note">
-
-**Run thermal setup immediately**
-
-Without intervention, the CPU can sustain 100°C at near-idle fan speeds. See [Thermal Setup](/guide/thermal-setup/) — this is the most important post-install step.
+Apple's original 300 MB EFI partition (`nvme0n1p1`) contains T2 and macOS boot firmware. Always leave it unformatted (see [Partition Layout](/guide/partition-layout/)).
 
 </div>
 
-The first thing to do after logging in:
+## 3. First TTY Boot & One-Command Iceunit Setup
+
+Reboot into CachyOS **TTY1**, log in (`nmtui` connects Wi-Fi if needed), and run:
 
 ```bash
-# Update the system
-sudo pacman -Syu
+sudo pacman -Sy --needed git
+git clone https://github.com/sebastienrousseau/iceunit.git ~/iceunit
+cd ~/iceunit
 
-# Install prerequisites
-sudo pacman -S --needed go make git
+# Full developer workstation (T2 hardware + Niri + Dux Shell + Apps/AI/DevOps/Security):
+bash install.sh
 
-# Clone the scripts repo
-git clone https://github.com/sebastienrousseau/iceunit.git
-cd iceunit
-
-# Run the interactive Iceunit (ICU) installer for automated setup
-sudo make install
-
-# Finally, verify your system health
-make verify
+# Or minimal laptop desktop (core T2 hardware + Niri + Dux Shell + greetd only):
+bash install.sh --minimal
 ```
 
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<figure class="banner-figure">
+  <img src="https://cloudcdn.pro/iceunit/v1/images/demo-0.0.3.gif" width="1200" height="640" alt="Terminal recording of iceunit 0.0.3 running bash install.sh --minimal on MacBookAir9,1 with live Bubble Tea progress bar and post-install health audit" loading="lazy" />
+  <figcaption><strong>Interactive TUI walkthrough: running <code>bash install.sh --minimal</code> and the post-install T2 health audit</strong></figcaption>
+</figure>
+
+`install.sh` automatically elevates via `sudo`, bootstraps `go` and `make`, runs [Thermal Setup](/guide/thermal-setup/) immediately after core package sync, auto-heals missing Wi-Fi firmware, tunes BTRFS `/etc/fstab`, deploys and validates [Niri + Dux Shell](/workstation/10-niri-setup/), runs the [System Health Audit](/scripts/99-verify-install/), and prompts you to `sudo reboot` into **`tuigreet` -> Niri + Dux Shell**:
+
+- **`⌘ + Space`**: Dux Shell Spotlight launcher
+- **`⌘ + Return`**: Ghostty terminal (pre-configured for Retina + JetBrainsMono Nerd Font)
+- **`⌘ + ,`**: Dux Shell Settings (Material 3 dynamic themes, displays, audio, `tlp-pd` power profiles)
+
+To create your optional passphrase-protected LUKS2 `~/Code` vault at any time later:
+
+```bash
+cd ~/iceunit && make vault
+```
+
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>

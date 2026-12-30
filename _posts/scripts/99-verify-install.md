@@ -1,19 +1,19 @@
 ---
 title: "System Health Audit | CachyOS on MacBook Air 2020"
-description: "Comprehensive system health audit for Iceunit. Verifies packages, services, kernel parameters, firmware, and storage mounts."
-keywords: "System Health Audit, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "99-verify-install.sh audits 40+ T2 hardware, Niri, Dux Shell, Wi-Fi, kernel, and storage checks on CachyOS with automatic --auto-fix repair."
+keywords: "System Health Audit, 99-verify-install.sh, Niri, Dux Shell, CachyOS, MacBook Air 2020"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
-locale: "en_GB"
+locale: "en-GB"
 url: "https://iceunit.com/scripts/99-verify-install/"
 permalink: "https://iceunit.com/scripts/99-verify-install/"
 schema: "page"
 schema_type: "SoftwareSourceCode"
 changefreq: "monthly"
 headline: "System Health Audit"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Core Scripts"
 section: "Scripts"
@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -128,57 +128,29 @@ side_1_10_cur: ""
 side_1_11_cur: ""
 side_1_12_cur: " aria-current=\"page\""
 ---
-**Status: Recommended**
+**Status: Recommended (Runs Automatically After `install.sh`)**
 
-The `99-verify-install.sh` script validates the full system configuration of your MacBook Air 2020.
+The `99-verify-install.sh` script audits over 40 hardware, kernel, firmware, service, and Wayland desktop invariants on your MacBook Air 2020 (`MacBookAir9,1`), and repairs drift automatically when invoked with `--auto-fix`.
 
 ## Audit Categories
 
-### 1. Package Verification
-Scans the local `pacman` database to ensure every required dependency from the `00-system-init` phase is present and accounted for.
-
-### 2. Service Health
-Verifies the active status of critical background daemons:
-- **Thermal Control**: Checks if `mbpfan` is actively managing your fans.
-- **Power Management**: Confirms `TLP` is active and `power-profiles-daemon` is masked.
-- **Security**: Ensures the `UFW` firewall is protecting your network.
-- **Containers**: Validates that `Docker` or `Podman` is ready for dev work.
-
-### 3. Hardware Optimisation
-Inspects configuration files and the active kernel state:
-- **T2 Compatibility**: Checks for `intel_idle.max_cstate=4` and other critical T2 parameters.
-- **Sleep Mode**: Confirms `deep` sleep is the default.
-- **GPU Offload**: Verifies i915 GUC/HUC firmware offloading is configured.
-- **Clock Sync**: Confirms RTC is set to UTC to match macOS.
-- **Performance**: Validates Ice Lake-specific `sysctl` tweaks.
-
-### 4. Firmware & Storage
-- **BCM4377b**: Ensures Wi-Fi and Bluetooth firmware files are in the correct directory.
-- **Code Vault**: Checks for the existence of the LUKS2 image and confirms it is mounted at `~/Code`.
+1. **Single-Fork Package Audit**: loads `pacman -Qq` into an associative array to verify every core T2, Niri, Dux Shell, portal, and audio package in a single subprocess.
+2. **Wayland Desktop & Service Health**: verifies `niri`, `dux-shell`, `xwayland-satellite`, `greetd` + `greetd-tuigreet`, `~/.config/niri/config.kdl`, `niri.service.wants/dms.service`, `mbpfan`, `tlp` + `tlp-pd`, `NetworkManager` + `iwd`, `ufw`, and container runtime availability.
+3. **T2 Hardware & Kernel State**: accepts either `apple_bce` or modular `t2bce`, inspects `/etc/kernel/cmdline` (`intel_idle.max_cstate=4`, `intel_iommu=on`), `/etc/modprobe.d/brcmfmac.conf`, `/etc/modprobe.d/hid_apple.conf`, `/etc/modprobe.d/i915.conf`, deep sleep mode, UTC RTC, and Ice Lake `sysctl` values.
+4. **Firmware & Optional Vault**: checks all 5 `BCM4377b` (`fiji` / `formosa`) firmware files in `/lib/firmware/brcm/` and reports optional LUKS2 vault status when `~/.vault.img` is present.
 
 ## Running
 
 ```bash
-make verify                                   # Standard audit
-bash scripts/99-verify-install.sh --auto-fix  # Auto-fix failed checks
+make verify                                        # Read-only health scorecard
+sudo bash scripts/99-verify-install.sh --auto-fix  # Re-run modules for any failing check
 ```
 
-| Flag | Description |
-|---|---|
-| `--auto-fix` | Automatically run the relevant fix scripts for any failed checks |
-| `--help` | Show usage information and exit |
-
-## Visual Indicators
-
-| Icon | Meaning | Action |
+| Indicator | Meaning | Action |
 |---|---|---|
 | **`✓`** (Green) | Active & Healthy | None |
-| **`>`** (Purple) | Pending Success | **Reboot required** to apply changes. |
-| **`✗`** (Red) | Failed / Missing | Run `sudo make install` to fix. |
-
-## Prerequisites
-
-- Root access for `--auto-fix` mode (read-only audit runs without root).
+| **`>`** (Purple) | Pending Reboot | Reboot (`sudo reboot`) to activate new kernel parameters |
+| **`✗`** (Red) | Drift / Missing | Run `make auto-fix` or `bash install.sh` |
 
 <div class="callout callout-tip" role="note">
 
@@ -188,4 +160,4 @@ View the full source on [GitHub](https://github.com/sebastienrousseau/iceunit/bl
 
 </div>
 
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>

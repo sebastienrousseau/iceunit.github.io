@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -92,8 +92,8 @@ side_1_2_label: "05 · Desktop Base"
 side_1_2_url: "/workstation/05-desktop-base/"
 side_1_3_label: "00 · AI Dev Stack"
 side_1_3_url: "/workstation/00-ai-dev-workstation/"
-side_1_4_label: "10 · GNOME Speed"
-side_1_4_url: "/workstation/10-gnome-productivity/"
+side_1_4_label: "10 · Niri & Dux Shell"
+side_1_4_url: "/workstation/10-niri-setup/"
 side_1_5_label: "20 · DevOps Tools"
 side_1_5_url: "/workstation/20-devops-tools/"
 side_1_6_label: "30 · Security Tools"
@@ -132,6 +132,8 @@ The `40-dotfiles-link.sh` script automates the creation of symbolic links from y
 |--------|-------------|------|
 | `~/.dotfiles/config/nvim` | `~/.config/nvim` | Directory |
 | `~/.dotfiles/config/starship.toml` | `~/.config/starship.toml` | File |
+| `~/.dotfiles/config/ghostty` | `~/.config/ghostty` | Directory |
+| `~/.dotfiles/config/niri` | `~/.config/niri` | Directory |
 
 ## Safety
 

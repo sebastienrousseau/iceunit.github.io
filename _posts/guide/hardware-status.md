@@ -1,8 +1,8 @@
 ---
 title: "Hardware Status | CachyOS on MacBook Air 2020"
-description: "Compatibility table for all MacBook Air 2020 hardware on CachyOS including Wi-Fi, audio, trackpad, webcam, and Thunderbolt."
-keywords: "Hardware Status, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "Compatibility matrix for MacBook Air 2020 hardware on CachyOS: Niri Retina Wayland, BCM4377b Wi-Fi, T2 audio, Force Touch trackpad, and sleep."
+keywords: "Hardware Status, MacBookAir9,1, CachyOS, Niri, Dux Shell, MacBook Air 2020, T2"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
 locale: "en_GB"
@@ -12,8 +12,8 @@ schema: "page"
 schema_type: "TechArticle"
 changefreq: "monthly"
 headline: "Hardware Status"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Getting Started"
 section: "Guide"
@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -138,61 +138,53 @@ side_4_3_cur: ""
 side_5_1_cur: ""
 side_5_2_cur: ""
 ---
-Current compatibility status on CachyOS kernel 6.19.x.
+Current compatibility status on CachyOS kernel `6.19.x` provisioned with `iceunit` `v0.0.3`.
 
 ## Compatibility Table
 
-| Hardware | Status | Notes |
+| Subsystem | Status | Notes |
 |---|---|---|
-| **Wi-Fi** (BCM4377b) | ✅ Working | `brcmfmac`, firmware in `/lib/firmware/brcm/` |
-| **Bluetooth** (BRCM4377) | ✅ Working | `hci_bcm4377` |
-| **Audio** (T2) | ✅ Working | `apple_bce` → PipeWire, speakers + mic |
-| **Keyboard** | ✅ Working | Via `apple_bce` USB-over-PCIe |
-| **Trackpad** | ✅ Working | Via `apple_bce`, gestures supported |
-| **Touch ID** | ❌ Not supported | T2 Secure Enclave — no Linux access |
-| **Graphics** (Iris Plus G7) | ✅ Working | `i915`, hardware acceleration available |
-| **Display** | ✅ Working | Internal display at full resolution |
-| **Webcam** | ⚠️ Partial | May need `apple_bce` updates; check `v4l2-ctl --list-devices` |
-| **Sleep / Wake** | ⚠️ Mostly working | Run `01-thermal-setup.sh` and `03-optimise.sh` |
-| **USB-C Charging** | ✅ Working | Both USB-C ports charge |
-| **USB-C Data** | ✅ Working | Standard USB-C devices work |
-| **Thunderbolt** | ⚠️ Limited | Basic USB-C works; TB-specific features may not |
-| **NVMe** | ✅ Working | Full speed; async TRIM via `discard=async` |
-| **Fan Control** | ✅ Working | Requires `mbpfan` — see [Thermal Setup](/guide/thermal-setup/) |
-| **Brightness Keys** | ✅ Working | Standard kernel backlight control |
-| **Volume Keys** | ✅ Working | Via `apple_bce` |
-| **MagSafe / USB-C** | ✅ Working | Power delivery works on both ports |
+| **Wayland Desktop** (Niri + `dux-shell`) | ✅ Working | `2560x1600` @ `1.6x` Retina scale + `xwayland-satellite` + `greetd-tuigreet` |
+| **Wi-Fi** (`BCM4377b` `fiji`) | ✅ Working | Self-healing firmware + `brcmfmac` (`feature_disable=0x82000`) + `iwd` |
+| **Bluetooth** (`BRCM4377`) | ✅ Working | `hci_bcm4377` + `bluez` |
+| **Audio** (Apple T2) | ✅ Working | `apple_bce` / `t2bce` -> PipeWire `48 kHz` + `apple-t2-audio-config` |
+| **Keyboard & Media Row** | ✅ Working | `apple_bce` / `t2bce` + `hid_apple` (`fnmode=1`) + `Command (⌘)` as Niri `Mod` |
+| **Force Touch Trackpad** | ✅ Working | `apple_bce` / `t2bce` + Niri touchpad gestures, tap, natural scroll, `dwt` |
+| **Touch ID** | ❌ Not supported | T2 Secure Enclave has no Linux driver |
+| **Graphics** (Iris Plus G7) | ✅ Working | `i915` hardware acceleration + GuC/HuC offload (`enable_guc=3`) |
+| **Retina Display & Backlight** | ✅ Working | `eDP-1` `2560x1600` + `brightnessctl` OSD via Dux Shell |
+| **Webcam** (FaceTime HD) | ⚠️ Partial | Staging support varies by kernel release; check `v4l2-ctl --list-devices` |
+| **Sleep / Wake & Lid Close** | ✅ Working | `dms` lock on lid close + `logind` deep sleep + dual `apple_bce`/`t2bce` resume hook |
+| **Fan & Power Profiles** | ✅ Working | `mbpfan` ([Thermal Setup](/guide/thermal-setup/)) + `tlp` + `tlp-pd` D-Bus slider |
+| **USB-C Charging & DisplayPort** | ✅ Working | Power delivery, USB data, and external USB-C monitors work on both ports |
+| **Thunderbolt 3** | ⚠️ Limited | USB-C and DisplayPort Alt Mode work; advanced TB3 hotplug features are limited |
+| **Apple NVMe** | ✅ Working | Native speed with BTRFS `noatime,compress=zstd:1,discard=async` |
 
-## Known Issues
+## Known Hardware Behaviours
 
-### Keyboard / Trackpad Freeze After Wake
+### Keyboard / Trackpad Recovery After Wake
 
-Occasionally after suspend/resume, the keyboard and trackpad stop responding. This is caused by the `apple_bce` driver not cleanly reinitialising on wake.
-
-**Fix:** The `macbook-suspend-fix.service` installed by `03-optimise.sh` reloads `apple_bce` automatically on every resume. Manual fix:
+On some T2 kernel builds, the VHCI keyboard/trackpad bridge requires re-initialisation after deep sleep. `03-optimise.sh` installs `macbook-suspend-fix.service` to handle **both** `apple_bce` and modular `t2bce` automatically:
 
 ```bash
+# Legacy monolithic apple_bce kernels:
 sudo modprobe -r apple_bce && sudo modprobe apple_bce
+
+# Modern modular t2bce kernels:
+sudo modprobe -r t2bce_vhci t2bce_audio && sudo modprobe t2bce_vhci t2bce_audio
 ```
 
-### Audio Crackling or Pops
+### Audio Buffer Underruns (Crackling)
 
-The apple-bce audio driver can produce xruns (buffer underruns) with default PipeWire settings. The `03-optimise.sh` script applies a PipeWire config that increases the quantum buffer size to 1024 frames.
+Default PipeWire buffers are too small for the T2 audio bridge. `03-optimise.sh` writes `~/.config/pipewire/pipewire.conf.d/10-t2-macbook-audio.conf` (`quantum=1024`, `min-quantum=256` at `48 kHz`):
 
 ```bash
-# Apply fix
 bash scripts/03-optimise.sh --audio-only
 systemctl --user restart pipewire pipewire-pulse
 ```
 
-### Webcam
+### FaceTime HD Webcam
 
-The FaceTime HD camera status varies by kernel version. Check:
+Check current kernel device detection with `v4l2-ctl --list-devices` and see the [t2linux device state matrix](https://wiki.t2linux.org/state/) for staging driver updates.
 
-```bash
-v4l2-ctl --list-devices
-```
-
-If no device appears, it may not be supported in the current kernel version. Check the [t2linux wiki device support page](https://wiki.t2linux.org/state/) for camera status.
-
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>

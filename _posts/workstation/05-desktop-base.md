@@ -1,8 +1,8 @@
 ---
 title: "05-desktop-base.sh | CachyOS on MacBook Air 2020"
-description: "05-desktop-base.sh installs and enables the desktop foundation: GNOME, GDM, fonts, firmware updates, CPU microcode, Bluetooth and system timers."
-keywords: "05-desktop-base.sh, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "05-desktop-base.sh installs the Wayland desktop foundation: Niri, Dux Shell, greetd-tuigreet, iwd Wi-Fi, PipeWire, fonts, Bluetooth, and timers."
+keywords: "05-desktop-base.sh, Niri, Dux Shell, greetd, CachyOS, MacBook Air 2020, T2"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
 locale: "en_GB"
@@ -12,8 +12,8 @@ schema: "page"
 schema_type: "WebPage"
 changefreq: "monthly"
 headline: "05-desktop-base.sh"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Workstation"
 section: "Workstation"
@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -92,8 +92,8 @@ side_1_2_label: "05 · Desktop Base"
 side_1_2_url: "/workstation/05-desktop-base/"
 side_1_3_label: "00 · AI Dev Stack"
 side_1_3_url: "/workstation/00-ai-dev-workstation/"
-side_1_4_label: "10 · GNOME Speed"
-side_1_4_url: "/workstation/10-gnome-productivity/"
+side_1_4_label: "10 · Niri & Dux Shell"
+side_1_4_url: "/workstation/10-niri-setup/"
 side_1_5_label: "20 · DevOps Tools"
 side_1_5_url: "/workstation/20-devops-tools/"
 side_1_6_label: "30 · Security Tools"
@@ -116,39 +116,42 @@ side_1_6_cur: ""
 side_1_7_cur: ""
 side_1_8_cur: ""
 ---
-**Status: Recommended**
+**Status: Recommended (Core Profile)**
 
-Desktop foundation script that bridges the gap between core hardware setup (scripts 00–08) and workstation provisioning modules. Ensures the desktop environment, display manager, fonts, firmware updater, and essential timers are fully installed and enabled.
+Installs and enables the complete Wayland desktop foundation for the MacBook Air 2020 (`MacBookAir9,1`) in a single batched `pacman` transaction using packages from official Arch and CachyOS `extra` repositories.
 
 ## Usage
 
 ```bash
-sudo bash workstation/05-desktop-base.sh [--dry-run] [--help]
+sudo bash workstation/05-desktop-base.sh [--dry-run] [--yes] [--help]
 ```
 
 | Flag | Description |
 |---|---|
 | `--dry-run` | Preview all actions without modifying the system |
+| `--yes` | Run non-interactively (used by `install.sh` and the Go TUI installer) |
 | `--help` | Show usage information and exit |
 
 ## What It Does
 
-1. **Desktop Environment** — installs `gnome` and `gdm` if not already present.
-2. **NetworkManager** — installs and enables `NetworkManager` for network connectivity.
-3. **Audio Stack (PipeWire)** — installs `pipewire`, `pipewire-pulse`, and `wireplumber` for modern GNOME audio.
-4. **XDG User Directories** — installs `xdg-user-dirs` and runs `xdg-user-dirs-update` to create standard folders.
-5. **Fonts** — installs `noto-fonts`, `noto-fonts-emoji`, `ttf-dejavu`, and `ttf-liberation`.
-6. **Firmware Updates** — installs and enables `fwupd.service` for firmware update management.
-7. **CPU Microcode** — installs `intel-ucode` for Intel Ice Lake microcode updates.
-8. **Maintenance Utilities** — installs `pacman-contrib` (provides `paccache` and `checkupdates`).
-9. **System Timers** — enables `fstrim.timer` (periodic SSD TRIM) and `paccache.timer` (weekly cache cleanup).
-10. **Bluetooth Service** — installs `bluez`/`bluez-utils` and enables `bluetooth.service`.
-11. **Display Manager** — enables `gdm` to start on boot.
+1. **Single-Batch Niri + Dux Shell Stack**: installs `niri`, `dux-shell` (`dms`), `xwayland-satellite`, `xorg-xwayland`, `greetd`, `greetd-tuigreet`, `xdg-desktop-portal`, `xdg-desktop-portal-gnome`, `xdg-desktop-portal-gtk`, `gnome-keyring`, `libsecret`, `wl-clipboard`, `cliphist`, `wtype`, `brightnessctl`, `matugen`, `cava`, `qt6-multimedia-ffmpeg`, and `qt6ct`.
+2. **NetworkManager + `iwd` Backend**: installs `networkmanager` and `iwd`, writes `/etc/NetworkManager/conf.d/wifi_backend.conf` (`wifi.backend=iwd` for Broadcom `BCM4377b` 5 GHz stability), and enables both services.
+3. **Audio Stack (PipeWire)**: installs `pipewire`, `pipewire-pulse`, and `wireplumber`.
+4. **XDG Directories & Backlight Permissions**: runs `xdg-user-dirs-update` for the target desktop user and adds the user to the `video` and `input` groups so `brightnessctl` controls Retina and keyboard backlights without `sudo`.
+5. **Fonts**: installs `noto-fonts`, `noto-fonts-emoji`, `ttf-dejavu`, `ttf-liberation`, and `ttf-jetbrains-mono-nerd`.
+6. **Firmware Updates & Microcode**: installs and enables `fwupd.service` and `intel-ucode`.
+7. **System Timers & Maintenance**: installs `pacman-contrib` and enables `fstrim.timer` and `paccache.timer`.
+8. **Bluetooth**: installs `bluez` and `bluez-utils` and enables `bluetooth.service`.
+9. **Greetd + Tuigreet & Lid Suspend**: disables conflicting display managers (`gdm`, `sddm`, `lightdm`, `ly`), configures `/etc/greetd/config.toml` to launch `niri-session` via `tuigreet`, configures `pam_gnome_keyring.so` in `/etc/pam.d/greetd`, sets `/etc/systemd/logind.conf.d/10-macbook-lid.conf` (`HandleLidSwitch=suspend`), and enables `greetd.service`.
 
-## Prerequisites
+## Files Modified
 
-- Root access (run with `sudo` or via `make desktop`).
-- An active internet connection for package installation.
+| Path | Purpose |
+|---|---|
+| `/etc/NetworkManager/conf.d/wifi_backend.conf` | Configures `iwd` as NetworkManager Wi-Fi backend |
+| `/etc/greetd/config.toml` | Configures `tuigreet` launching `niri-session` |
+| `/etc/pam.d/greetd` | Unlocks `gnome-keyring` automatically on login |
+| `/etc/systemd/logind.conf.d/10-macbook-lid.conf` | Suspends on MacBook Air lid close |
 
 <div class="callout callout-tip" role="note">
 
@@ -158,4 +161,4 @@ View the full source on [GitHub](https://github.com/sebastienrousseau/iceunit/bl
 
 </div>
 
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>

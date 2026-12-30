@@ -1,19 +1,19 @@
 ---
 title: "02-wifi-firmware.sh | CachyOS on MacBook Air 2020"
-description: "02-wifi-firmware.sh manages Broadcom BCM4377b Wi-Fi and Bluetooth firmware with verify, backup, restore, and install."
-keywords: "02-wifi-firmware.sh, CachyOS, MacBook Air 2020, T2"
-date: "2026-12-08"
+description: "02-wifi-firmware.sh manages Broadcom BCM4377b Wi-Fi firmware with macOS EFI caching, live-iso setup, SHA-256 recovery, and iwd backend."
+keywords: "02-wifi-firmware.sh, BCM4377b, iwd, CachyOS, MacBook Air 2020, T2"
+date: "2026-12-29"
 layout: "doc"
 language: "en-GB"
-locale: "en_GB"
+locale: "en-GB"
 url: "https://iceunit.com/scripts/02-wifi-firmware/"
 permalink: "https://iceunit.com/scripts/02-wifi-firmware/"
 schema: "page"
 schema_type: "SoftwareSourceCode"
 changefreq: "monthly"
 headline: "02-wifi-firmware.sh"
-item_pub_date: "Tue, 08 Dec 2026 08:00:00 +0000"
-last_build_date: "Tue, 08 Dec 2026 08:00:00 +0000"
+item_pub_date: "Tue, 29 Dec 2026 08:00:00 +0000"
+last_build_date: "Tue, 29 Dec 2026 08:00:00 +0000"
 robots: "index, follow"
 eyebrow: "Core Scripts"
 section: "Scripts"
@@ -28,11 +28,11 @@ author: "Sebastien Rousseau"
 hreflang: "en"
 brand_label: "CachyOS · MacBook Air 2020"
 site_description: "Complete guide to installing and optimising CachyOS on the 2020 Intel MacBook Air (MacBookAir9,1) with T2 chip support."
-logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.svg"
-favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon.svg"
-icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit.png"
+logo: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.svg"
+favicon: "https://cloudcdn.pro/iceunit/v1/favicons/favicon-0.0.3.svg"
+icon_apple: "https://cloudcdn.pro/iceunit/v1/logos/iceunit-0.0.3.png"
 img_origin: "https://cloudcdn.pro"
-og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image.png"
+og_image: "https://cloudcdn.pro/iceunit/v1/images/og-image-0.0.3.png"
 og_image_width: "1200"
 og_image_height: "630"
 og_image_alt: "CachyOS on MacBook Air 2020, installation and optimisation guide"
@@ -128,75 +128,55 @@ side_1_10_cur: ""
 side_1_11_cur: ""
 side_1_12_cur: ""
 ---
-**Status: Mandatory**
+**Status: Mandatory (Core Profile)**
 
-Manages Broadcom BCM4377b Wi-Fi and BRCM4377 Bluetooth firmware for the MacBook Air 2020.
- Provides verification, backup, restore, and re-installation capabilities.
+Manages Broadcom `BCM4377b` (`fiji`) Wi-Fi and `BRCM4377` (`formosa`) Bluetooth firmware across the entire installation lifecycle: pre-install macOS EFI caching, CachyOS Live USB activation, unattended SHA-256 recovery, backup/restore, and `brcmfmac` + `iwd` stability configuration.
 
 ## Usage
 
 ```bash
-# Interactive menu
+# Interactive menu (or unattended auto-heal with --yes)
 bash scripts/02-wifi-firmware.sh
 
-# Direct subcommands
+# Lifecycle subcommands
+bash scripts/02-wifi-firmware.sh macos-cache
+sudo bash scripts/02-wifi-firmware.sh live-iso
 bash scripts/02-wifi-firmware.sh verify
+sudo bash scripts/02-wifi-firmware.sh configure
 bash scripts/02-wifi-firmware.sh backup
 sudo bash scripts/02-wifi-firmware.sh restore
 sudo bash scripts/02-wifi-firmware.sh install-pkg
 bash scripts/02-wifi-firmware.sh guide
-
-# Preview without changes
-bash scripts/02-wifi-firmware.sh --dry-run
-bash scripts/02-wifi-firmware.sh --help
 ```
 
 | Flag | Description |
 |---|---|
 | `--dry-run` | Preview all actions without modifying the system |
+| `--yes` | Non-interactive self-healing mode (recovers missing firmware automatically) |
 | `--help` | Show usage information and exit |
 
 ## Subcommands
 
 | Command | Root | Description |
 |---|---|---|
-| `verify` | No | Check that all required firmware files are present and test Wi-Fi/BT interfaces |
-| `backup` | No | Copy firmware files to `~/.config/firmware-backup/brcm/` with a manifest |
-| `restore` | Yes | Restore firmware from the backup directory and reload `brcmfmac` |
-| `install-pkg` | Yes | Download and install the `apple-bcm-firmware` package from the arch-mact2 mirror |
-| `guide` | No | Display the macOS firmware extraction guide for fresh installs |
-
-## Firmware Files
-
-The MacBook Air 2020 (board ID: `fiji`) requires:
-
-| File | Purpose |
-|---|---|
-| `brcmfmac4377b3-pcie.apple,fiji.bin` | Wi-Fi firmware binary |
-| `brcmfmac4377b3-pcie.apple,fiji.clm_blob` | Wi-Fi regulatory data |
-| `brcmfmac4377b3-pcie.apple,fiji.txcap_blob` | Wi-Fi TX power caps |
-| `brcmbt4377b3-apple,formosa.bin` | Bluetooth firmware |
-| `brcmbt4377b3-apple,formosa.ptb` | Bluetooth patch RAM |
-
-All files live in `/lib/firmware/brcm/`.
-
-## Backup Location
-
-Backups are stored at `~/.config/firmware-backup/brcm/` with a `MANIFEST.txt` listing file sizes and backup date.
+| `macos-cache` | Prompted | Run on macOS before booting USB to cache `BCM4377b` firmware onto the Apple EFI partition |
+| `live-iso` | Yes | Run inside the CachyOS Live USB to extract EFI firmware (auto-detecting GPT ESP UUID) and start `iwd` |
+| `verify` | No | Verify firmware blobs, Wi-Fi/BT interfaces, `/etc/modprobe.d/brcmfmac.conf`, and `iwd` backend |
+| `configure` | Yes | Write `feature_disable=0x82000` (`brcmfmac.conf`) and NetworkManager `wifi.backend=iwd` |
+| `backup` | No | Copy `/lib/firmware/brcm/` blobs to `~/.config/firmware-backup/brcm/` with `MANIFEST.txt` |
+| `restore` | Yes | Restore firmware from local backup, apply stability configs, and reload `brcmfmac` |
+| `install-pkg` | Yes | Download `apple-bcm-firmware` from `arch-mact2` (SHA-256 verified) and apply stability configs |
+| `guide` | No | Print offline macOS extraction instructions |
 
 ## Files Modified
 
 | Path | Purpose |
 |---|---|
-| `/lib/firmware/brcm/brcmfmac4377*` | Wi-Fi firmware (restore/install-pkg) |
-| `/lib/firmware/brcm/brcmbt4377*` | Bluetooth firmware (restore/install-pkg) |
-| `~/.config/firmware-backup/brcm/` | Backup directory (backup) |
-
-## Prerequisites
-
-- `curl` (for `install-pkg`)
-- Internet connectivity (for `install-pkg`)
-- Backup must exist before running `restore`
+| `/lib/firmware/brcm/brcmfmac4377*` | Broadcom `BCM4377b` (`fiji`) Wi-Fi blobs |
+| `/lib/firmware/brcm/brcmbt4377*` | Broadcom `BRCM4377` (`formosa`) Bluetooth blobs |
+| `/etc/modprobe.d/brcmfmac.conf` | Disables broken `0x82000` firmware offload features |
+| `/etc/NetworkManager/conf.d/wifi_backend.conf` | Switches NetworkManager from `wpa_supplicant` to `iwd` |
+| `~/.config/firmware-backup/brcm/` | Local backup directory and manifest |
 
 <div class="callout callout-tip" role="note">
 
@@ -206,4 +186,4 @@ View the full source on [GitHub](https://github.com/sebastienrousseau/iceunit/bl
 
 </div>
 
-<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-04-01">1 April 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
+<p class="verified-on"><span class="verified-icon" aria-hidden="true">✓</span> Verified on <time datetime="2026-12-29">29 December 2026</time> · MacBook Air 2020 · CachyOS 6.19.x-cachyos</p>
